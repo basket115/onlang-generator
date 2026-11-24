@@ -43,6 +43,7 @@
   /* Neue Vorlagen (23.11.2026): nur Post 1:1 und Story 9:16; Datenquelle gilt dort nicht */
   body.vorlage-aktiv .c-post45,body.vorlage-aktiv .c-banner,body.vorlage-aktiv #srcSeg,body.vorlage-aktiv #srcLbl{display:none}
   .vtrenner{border-top:1px solid var(--line);margin:16px 0 2px}
+  #vorlageSeg{display:grid;grid-template-columns:repeat(3,1fr)}
   .vneu{display:inline-block;font-size:10px;letter-spacing:.08em;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:#C9D1DB;vertical-align:middle}
 </style></head>
 <body>
@@ -73,6 +74,12 @@
         <button data-vorlage="spiel" data-vt="vSpiel">Spielankündigung</button>
         <button data-vorlage="tabelle5" data-vt="vTabelle">Tabellenstand</button>
         <button data-vorlage="werbung" data-vt="vWerbung">Mitgliederwerbung</button>
+        <button data-vorlage="spieltag" data-vt="vSpieltag">Spieltag</button>
+        <button data-vorlage="team" data-vt="vTeam">Teamvorstellung</button>
+        <button data-vorlage="ergebnisHL" data-vt="vErgebnisHL">Ergebnis+</button>
+        <button data-vorlage="training" data-vt="vTraining">Training</button>
+        <button data-vorlage="glueckwunsch" data-vt="vGlueckwunsch">Glückwunsch</button>
+        <button data-vorlage="event" data-vt="vEvent">Turnier/Event</button>
       </div>
       <div id="vorlageWrap" hidden>
         <label data-vt="layoutLbl">Layout</label>
@@ -95,6 +102,38 @@
           <label for="v_alter" data-vt="alter">Altersgruppe</label><input id="v_alter" type="text">
           <label for="v_zeitraum" data-vt="zeitraum">Zeitraum</label><input id="v_zeitraum" type="text">
           <label for="v_kontakt" data-vt="kontakt">Kontakt</label><input id="v_kontakt" type="text">
+        </div>
+        <div id="vf_spieltag" hidden>
+          <label for="v_st_titel" data-vt="stTitel">Titel</label><input id="v_st_titel" type="text">
+          <label for="v_st_zeilen" data-vt="stZeilen">Spiele (je Zeile: Tag; Uhrzeit; Mannschaft; Gegner)</label><textarea id="v_st_zeilen" rows="6"></textarea>
+        </div>
+        <div id="vf_team" hidden>
+          <label for="v_tm_name" data-vt="tmName">Name</label><input id="v_tm_name" type="text">
+          <label for="v_tm_position" data-vt="tmPosition">Position</label><input id="v_tm_position" type="text">
+          <label for="v_tm_team" data-vt="tmTeam">Mannschaft</label><input id="v_tm_team" type="text">
+          <div class="hint" data-vt="tmFotoHint">Foto: Bild-Adresse unten.</div>
+        </div>
+        <div id="vf_ergebnisHL" hidden>
+          <div class="row2"><div><label for="v_eh_ergebnis" data-vt="ehErgebnis">Ergebnis (eigenes zuerst)</label><input id="v_eh_ergebnis" type="text"></div>
+          <div><label for="v_eh_gegner" data-vt="gegner">Gegner</label><input id="v_eh_gegner" type="text"></div></div>
+          <label for="v_eh_zeilen" data-vt="ehZeilen">Highlights (je Zeile: Name; Punkte oder Tore)</label><textarea id="v_eh_zeilen" rows="4"></textarea>
+        </div>
+        <div id="vf_training" hidden>
+          <label for="v_tr_gruppe" data-vt="trGruppe">Gruppe</label><input id="v_tr_gruppe" type="text">
+          <div class="row2"><div><label for="v_tr_tag" data-vt="trTag">Wochentag</label><input id="v_tr_tag" type="text"></div>
+          <div><label for="v_tr_zeit" data-vt="uhrzeit">Uhrzeit</label><input id="v_tr_zeit" type="text"></div></div>
+          <label for="v_tr_ort" data-vt="trOrt">Ort</label><input id="v_tr_ort" type="text">
+        </div>
+        <div id="vf_glueckwunsch" hidden>
+          <label for="v_gw_titel" data-vt="gwTitel">Überschrift</label><input id="v_gw_titel" type="text">
+          <label for="v_gw_name" data-vt="tmName">Name</label><input id="v_gw_name" type="text">
+          <label for="v_gw_anlass" data-vt="gwAnlass">Anlass</label><input id="v_gw_anlass" type="text">
+        </div>
+        <div id="vf_event" hidden>
+          <label for="v_ev_titel" data-vt="evTitel">Name des Events</label><input id="v_ev_titel" type="text">
+          <div class="row2"><div><label for="v_ev_datum" data-vt="datum">Datum</label><input id="v_ev_datum" type="text"></div>
+          <div><label for="v_ev_ort" data-vt="trOrt">Ort</label><input id="v_ev_ort" type="text"></div></div>
+          <label for="v_ev_text" data-vt="evText">Kurzer Text</label><textarea id="v_ev_text" rows="3"></textarea>
         </div>
         <div id="vf_bild"><label for="v_bild" data-vt="bild">Bild-Adresse (optional, Layout A)</label><input id="v_bild" type="url" placeholder="https://…">
           <div class="hint" data-vt="bildHint">Ohne Bild: Vereinslogo auf Vereinsfarbe.</div></div>
@@ -740,6 +779,33 @@ const VT={
   spielTitel:"Next game",vs:"vs.",tabTitel:"Standings",werbTitel:"New members wanted",machMit:"Join us!",
   wer:"For",wann:"When",kontaktL:"Contact",datumL:"Date",anpfiff:"Tip-off",gegnerL:"Opponent",halleL:"Venue",pkt:"pts",
   beispiel:"Sample data",keineZeilen:"No rows yet – one per line: rank; name; points"}};
+/* Texte der sechs weiteren Vorlagen (24.11.2026) */
+const VT2={
+ de:{vSpieltag:"Spieltag",vTeam:"Teamvorstellung",vErgebnisHL:"Ergebnis+",vTraining:"Training",vGlueckwunsch:"Glückwunsch",vEvent:"Turnier/Event",
+  nSpieltag:"Spieltag-Übersicht",nTeam:"Teamvorstellung",nErgebnisHL:"Ergebnis mit Highlight",nTraining:"Training / Termin",nGlueckwunsch:"Glückwunsch / Dank",nEvent:"Turnier / Event",
+  stTitel:"Titel",stZeilen:"Spiele (je Zeile: Tag; Uhrzeit; Mannschaft; Gegner)",tmName:"Name",tmPosition:"Position",tmTeam:"Mannschaft",
+  tmFotoHint:"Foto: Bild-Adresse unten. Ohne Foto erscheint ein neutraler Platzhalter. Nur Fotos verwenden, für die eine Einwilligung vorliegt.",
+  ehErgebnis:"Ergebnis (eigenes zuerst)",ehZeilen:"Highlights (je Zeile: Name; Punkte oder Tore)",trGruppe:"Gruppe",trTag:"Wochentag",trOrt:"Ort",
+  gwTitel:"Überschrift",gwAnlass:"Anlass",evTitel:"Name des Events",evText:"Kurzer Text",
+  stGrafik:"Spieltag",tmGrafik:"Unser Team",ehGrafik:"Endstand",ehTop:"Top-Scorer",trGrafik:"Training",gwGrafik:"Glückwunsch",evGrafik:"Event",
+  tagL:"Wann",zeitL:"Uhrzeit",ortL:"Ort",nameL:"Name",positionL:"Position",teamL:"Team",anlassL:"Anlass",infoL:"Info",keineSpiele:"Noch keine Spiele – je Zeile: Tag; Uhrzeit; Mannschaft; Gegner"},
+ hu:{vSpieltag:"Játéknap",vTeam:"Bemutatkozás",vErgebnisHL:"Eredmény+",vTraining:"Edzés",vGlueckwunsch:"Gratuláció",vEvent:"Torna/Esemény",
+  nSpieltag:"Játéknap áttekintés",nTeam:"Csapatbemutató",nErgebnisHL:"Eredmény kiemeléssel",nTraining:"Edzés / Időpont",nGlueckwunsch:"Gratuláció / Köszönet",nEvent:"Torna / Esemény",
+  stTitel:"Cím",stZeilen:"Mérkőzések (soronként: Nap; Időpont; Csapat; Ellenfél)",tmName:"Név",tmPosition:"Poszt",tmTeam:"Csapat",
+  tmFotoHint:"Fotó: lent a kép címe. Fotó nélkül semleges helykitöltő jelenik meg. Csak olyan fotót használjon, amelyhez hozzájárulás van.",
+  ehErgebnis:"Eredmény (saját elöl)",ehZeilen:"Kiemelések (soronként: Név; Pont vagy gól)",trGruppe:"Csoport",trTag:"Nap",trOrt:"Helyszín",
+  gwTitel:"Cím",gwAnlass:"Alkalom",evTitel:"Esemény neve",evText:"Rövid szöveg",
+  stGrafik:"Játéknap",tmGrafik:"Csapatunk",ehGrafik:"Végeredmény",ehTop:"Legjobbak",trGrafik:"Edzés",gwGrafik:"Gratulálunk",evGrafik:"Esemény",
+  tagL:"Mikor",zeitL:"Időpont",ortL:"Helyszín",nameL:"Név",positionL:"Poszt",teamL:"Csapat",anlassL:"Alkalom",infoL:"Infó",keineSpiele:"Még nincs mérkőzés – soronként: Nap; Időpont; Csapat; Ellenfél"},
+ en:{vSpieltag:"Matchday",vTeam:"Player",vErgebnisHL:"Result+",vTraining:"Training",vGlueckwunsch:"Congrats",vEvent:"Event",
+  nSpieltag:"Matchday overview",nTeam:"Player spotlight",nErgebnisHL:"Result with highlights",nTraining:"Training / date",nGlueckwunsch:"Congrats / thanks",nEvent:"Tournament / event",
+  stTitel:"Title",stZeilen:"Games (one per line: day; time; team; opponent)",tmName:"Name",tmPosition:"Position",tmTeam:"Team",
+  tmFotoHint:"Photo: image address below. Without a photo a neutral placeholder is shown. Only use photos with consent.",
+  ehErgebnis:"Score (own first)",ehZeilen:"Highlights (one per line: name; points or goals)",trGruppe:"Group",trTag:"Weekday",trOrt:"Place",
+  gwTitel:"Headline",gwAnlass:"Occasion",evTitel:"Event name",evText:"Short text",
+  stGrafik:"Matchday",tmGrafik:"Our team",ehGrafik:"Final score",ehTop:"Top scorers",trGrafik:"Training",gwGrafik:"Congratulations",evGrafik:"Event",
+  tagL:"When",zeitL:"Time",ortL:"Place",nameL:"Name",positionL:"Position",teamL:"Team",anlassL:"Occasion",infoL:"Info",keineSpiele:"No games yet – one per line: day; time; team; opponent"}};
+for(const l in VT2)Object.assign(VT[l],VT2[l]);
 function vt(k){const a=VT[SPRACHE]||VT.de;return a[k]!=null?a[k]:VT.de[k];}
 function vTexteAnwenden(){document.querySelectorAll("[data-vt]").forEach(e=>{e.textContent=vt(e.dataset.vt);});}
 const VFELDER={spiel:["v_datum","v_uhrzeit","v_gegner","v_halle"],tabelle5:["v_liga","v_top5"],werbung:["v_alter","v_zeitraum","v_kontakt"]};
@@ -747,6 +813,14 @@ const VFELDER={spiel:["v_datum","v_uhrzeit","v_gegner","v_halle"],tabelle5:["v_l
 const VBEISPIEL={v_datum:"Samstag, 29.11.",v_uhrzeit:"18:00 Uhr",v_gegner:"TV Beispielstadt",v_halle:"Sporthalle Musterstadt",
  v_liga:"Kreisliga Herren",v_top5:"1; TV Beispielstadt; 16\n2; SC Musterdorf; 14\n3; BC Beispielhausen; 12\n4; TuS Probefeld; 10\n5; DJK Testheim; 8",
  v_alter:"Kinder von 8 bis 12 Jahren",v_zeitraum:"Probetraining ab 2. Dezember",v_kontakt:"jugend@musterverein.example"};
+Object.assign(VFELDER,{spieltag:["v_st_titel","v_st_zeilen"],team:["v_tm_name","v_tm_position","v_tm_team"],ergebnisHL:["v_eh_ergebnis","v_eh_gegner","v_eh_zeilen"],
+  training:["v_tr_gruppe","v_tr_tag","v_tr_zeit","v_tr_ort"],glueckwunsch:["v_gw_titel","v_gw_name","v_gw_anlass"],event:["v_ev_titel","v_ev_datum","v_ev_ort","v_ev_text"]});
+Object.assign(VBEISPIEL,{v_st_titel:"Spieltag 29./30.11.",v_st_zeilen:"Sa; 11:00; U12; TV Beispielstadt\nSa; 15:00; U16; SC Musterdorf\nSo; 13:00; Damen; BC Beispielhausen\nSo; 17:00; Herren; TuS Probefeld",
+  v_tm_name:"Alex Beispiel",v_tm_position:"Aufbau · Nr. 7",v_tm_team:"Herren 1",
+  v_eh_ergebnis:"78:65",v_eh_gegner:"TV Beispielstadt",v_eh_zeilen:"A. Beispiel; 24 Pkt.\nK. Muster; 18 Pkt.\nS. Probe; 12 Pkt.",
+  v_tr_gruppe:"U14",v_tr_tag:"Dienstag und Donnerstag",v_tr_zeit:"17:00–18:30 Uhr",v_tr_ort:"Sporthalle Musterstadt",
+  v_gw_titel:"Herzlichen Glückwunsch",v_gw_name:"unserer U14",v_gw_anlass:"zur Meisterschaft in der Kreisliga",
+  v_ev_titel:"Sommerturnier",v_ev_datum:"Samstag, 12.06.",v_ev_ort:"Sporthalle Musterstadt",v_ev_text:"Acht Teams, Grillstand und Kinderprogramm. Alle sind herzlich willkommen!"});
 for(const id in VBEISPIEL)document.getElementById(id).value=VBEISPIEL[id];
 /* Story 9:16: Inhalt um 30 % größer, damit die hohe Fläche gefüllt ist (Post bleibt 1:1 wie gezeichnet) */
 function vFak(W,H){return H/W>1.4?1.3:1;}
@@ -764,41 +838,44 @@ function vBadge(c,W,H,aufFarbe){if(!vIstBeispiel())return;const m=masse(W,H),S=m
 function vLogoKachel(c,cx,cy,g){const a=logoBereich(),pad=g*.08;c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=g*.08;c.fillStyle="#fff";rr(c,cx-g/2,cy-g/2,g,g,g*.14);c.fill();c.restore();
   if(LOGO.complete&&LOGO.naturalWidth&&a.w&&a.h){const s=Math.min((g-2*pad)/a.w,(g-2*pad)/a.h),iw=a.w*s,ih=a.h*s;c.drawImage(LOGO,a.x,a.y,a.w,a.h,Math.round(cx-iw/2),Math.round(cy-ih/2),Math.round(iw),Math.round(ih));}}
 /* Bildfläche (Layout A): eigenes Bild (Adresse) oder Vereinslogo auf Vereinsfarbe */
-function vBild(c,x,y,w,h){const S=Math.min(w,h),url=vWert("v_bild"),im=url?logoImg(url):null,ok=im&&im.complete&&im.naturalWidth&&!im.failed;
+function vBild(c,x,y,w,h,platzhalter){const S=Math.min(w,h),url=vWert("v_bild"),im=url?logoImg(url):null,ok=im&&im.complete&&im.naturalWidth&&!im.failed;
   c.save();rr(c,x,y,w,h,Math.min(w,h)*.06);c.clip();
   if(ok){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih);}
   else{const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,akzent());g.addColorStop(1,vMische(akzent(),"schwarz",.45));c.fillStyle=g;c.fillRect(x,y,w,h);
     c.globalAlpha=.1;c.fillStyle="#fff";for(let i=-h;i<w;i+=S*.16){c.beginPath();c.moveTo(x+i,y+h);c.lineTo(x+i+S*.06,y+h);c.lineTo(x+i+S*.06+h,y);c.lineTo(x+i+h,y);c.closePath();c.fill();}c.globalAlpha=1;
-    vLogoKachel(c,x+w/2,y+h/2,Math.min(h*.62,w*.4));}
+    if(platzhalter==="person")vPerson(c,x+w/2,y+h,Math.min(h*.9,w*.5));else vLogoKachel(c,x+w/2,y+h/2,Math.min(h*.62,w*.4));}
   c.restore();}
 /* Zeilen zentriert und senkrecht mittig zwischen top und bot: {t,size,weight,color,spacing,upper,gap} */
-function vStapel(c,W,zeilen,top,bot,farbe,fak){fak=fak||1;zeilen=zeilen.map(z=>Object.assign({},z,{size:z.size*fak,gap:(z.gap||0)*fak}));const hoehe=z=>z.size*1.18;const ges=zeilen.reduce((s,z)=>s+hoehe(z)+(z.gap||0),0);let y=top+Math.max(0,(bot-top-ges)/2);
+function vStapel(c,W,zeilen,top,bot,farbe,fak){fak=fak||1;zeilen=zeilen.map(z=>Object.assign({},z,{size:z.size*fak,gap:(z.gap||0)*fak}));const hoehe=z=>z.size*1.18;let ges=zeilen.reduce((s,z)=>s+hoehe(z)+(z.gap||0),0);
+  /* passt der Block nicht zwischen top und bot: alle Zeilen gleichmäßig verkleinern */
+  if(ges>bot-top&&ges>0){const f=(bot-top)/ges;zeilen=zeilen.map(z=>Object.assign({},z,{size:z.size*f,gap:(z.gap||0)*f}));ges=bot-top;}
+  let y=top+Math.max(0,(bot-top-ges)/2);
   for(const z of zeilen){const h=hoehe(z),t=z.upper?String(z.t||"").toUpperCase():String(z.t||""),e=einpassen(c,t,W*.8,z.size,z.weight||800,.5);
     if(e.text)txt(c,e.text,W/2,y+h/2,{size:e.size,weight:z.weight||800,align:"center",baseline:"middle",color:z.color||farbe,spacing:z.spacing||0});y+=h+(z.gap||0);}}
 /* Top 5 als Liste; modus "dunkel" (Rahmen) oder "farbe" (Vereinsfarbe als Hintergrund) */
-function vListe(c,W,H,rows,top,bot,modus){const m=masse(W,H),S=m.S,x=m.x,w=m.w,grund=modus==="farbe"?aufAkzent():"#fff",linie=modus==="farbe"?grund:"#4A5768";
+function vListe(c,W,H,rows,top,bot,modus,einheit){const m=masse(W,H),S=m.S,x=m.x,w=m.w,grund=modus==="farbe"?aufAkzent():"#fff",linie=modus==="farbe"?grund:"#4A5768";
   if(!rows.length){txt(c,vt("keineZeilen"),W/2,(top+bot)/2,{size:S*.028,weight:700,align:"center",color:modus==="farbe"?grund:GRAU,maxW:w});return;}
   const k=vFak(W,H),n=rows.length,h=Math.min(S*.085*k,(bot-top)/n);let y=top+Math.max(0,(bot-top-n*h)/2);
   rows.forEach((r,i)=>{const eigen=vEigen(r.name),z=Math.min(S*.036*k,h*.46),gw=eigen?900:700;let f=grund;
     if(eigen){if(modus==="farbe"){c.save();c.fillStyle="rgba(0,0,0,.18)";rr(c,x-S*.01,y+h*.08,w+S*.02,h*.84,S*.014);c.fill();c.restore();}else f=akzent();}
     if(i){c.save();c.strokeStyle=linie;c.globalAlpha=.35;c.lineWidth=Math.max(1,S*.0015);c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.stroke();c.restore();}
     txt(c,r.pos?r.pos+".":"",x+S*.015,y+h/2,{size:z,weight:900,baseline:"middle",color:f});
-    const pk=r.pkt?r.pkt+" "+vt("pkt"):"",pw=pk?breite(c,pk,z,800):0;
+    const pk=r.pkt?r.pkt+(einheit===undefined?" "+vt("pkt"):""):"",pw=pk?breite(c,pk,z,800):0;
     const e=einpassen(c,String(r.name).toUpperCase(),w-pw-S*.13,z,gw,.6);txt(c,e.text,x+S*.09,y+h/2,{size:e.size,weight:gw,baseline:"middle",color:f});
     if(pk)txt(c,pk,x+w-S*.015,y+h/2,{size:z,weight:800,align:"right",baseline:"middle",color:f});y+=h;});}
 /* Layout C: Datenzeilen als Balken {label, wert} */
 function vBalken(c,W,H,reihen,top,bot){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,n=reihen.length,gap=S*.022*k,h=Math.min(S*.13*k,(bot-top-gap*(n-1))/n);let y=top+Math.max(0,(bot-top-(n*h+(n-1)*gap))/2);
   for(const r of reihen){c.save();c.fillStyle="#161D26";rr(c,x,y,w,h,S*.018);c.fill();c.lineWidth=Math.max(2,S*.0022);c.strokeStyle="#2C3746";c.stroke();c.fillStyle=akzent();rr(c,x,y,S*.012,h,S*.006);c.fill();c.restore();
     const lw=w*.3;txt(c,String(r.label).toUpperCase(),x+S*.04,y+h/2,{size:S*.022*k,weight:800,baseline:"middle",color:akzent(),spacing:2,maxW:lw-S*.04});
-    const vx=x+lw+S*.02,vw=w-lw-S*.06,e=einpassen(c,r.wert,vw,Math.min(S*.046*k,h*.42),800,.55);txt(c,e.text,vx,y+h/2,{size:e.size,weight:800,baseline:"middle",color:"#fff"});
+    const vx=x+lw+S*.02,vw=w-lw-S*.06,e=einpassen(c,r.wert,vw,Math.min(S*.046*k,h*.42),800,.45);txt(c,e.text,vx,y+h/2,{size:e.size,weight:800,baseline:"middle",color:"#fff"});
     y+=h+gap;}}
 /* Layout C Tabelle: Balkenlänge nach Punkten, eigener Verein in Vereinsfarbe */
-function vTabBalken(c,W,H,rows,top,bot){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,n=rows.length,gap=S*.02*k,h=Math.min(S*.115*k,(bot-top-gap*(n-1))/n);let y=top+Math.max(0,(bot-top-(n*h+(n-1)*gap))/2);
+function vTabBalken(c,W,H,rows,top,bot,einheit){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,n=rows.length,gap=S*.02*k,h=Math.min(S*.115*k,(bot-top-gap*(n-1))/n);let y=top+Math.max(0,(bot-top-(n*h+(n-1)*gap))/2);
   const zahl=r=>parseFloat(String(r.pkt).replace(",","."))||0,maxP=Math.max(1,...rows.map(zahl)),nrW=S*.08,bx=x+nrW,bw=w-nrW;
   for(const r of rows){const eigen=vEigen(r.name),anteil=Math.max(.32,zahl(r)/maxP);
     txt(c,r.pos,x+nrW*.45,y+h/2,{size:S*.04*k,weight:900,align:"center",baseline:"middle",color:eigen?akzent():"#fff"});
     c.save();c.fillStyle="#161D26";rr(c,bx,y,bw,h,S*.016);c.fill();c.fillStyle=eigen?akzent():vMische(akzent(),"schwarz",.55);rr(c,bx,y,bw*anteil,h,S*.016);c.fill();c.restore();
-    const pk=r.pkt?r.pkt+" "+vt("pkt"):"",pw=pk?breite(c,pk,S*.032*k,800):0;
+    const pk=r.pkt?r.pkt+(einheit===undefined?" "+vt("pkt"):""):"",pw=pk?breite(c,pk,S*.032*k,800):0;
     c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=S*.008;
     const e=einpassen(c,String(r.name).toUpperCase(),bw-pw-S*.09,S*.032*k,800,.6);txt(c,e.text,bx+S*.03,y+h/2,{size:e.size,weight:800,baseline:"middle",color:"#fff"});
     if(pk)txt(c,pk,bx+bw-S*.03,y+h/2,{size:S*.032*k,weight:800,align:"right",baseline:"middle",color:"#fff"});c.restore();
@@ -808,7 +885,8 @@ function vGrundB(c,W,H){const m=masse(W,H),S=m.S,g=c.createLinearGradient(0,0,W,
   c.save();c.globalAlpha=.08;c.fillStyle="#000";c.beginPath();c.moveTo(0,H*.62);c.lineTo(W,H*.38);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();c.restore();
   const su=m.sLabelY-S*.05;c.fillStyle="#0B0E13";c.fillRect(0,su,W,H-su);drawSponsors(c,W,H);
   const lg=m.kopfH*1.25*vFak(W,H);vLogoKachel(c,W/2,m.kopfY+lg/2,lg);return {top:m.kopfY+lg+S*.04,bot:su-S*.04};}
-function vZeichne(c,W,H){const v=state.vorlage,L=state.layout,m=masse(W,H),S=m.S,story=H/W>1.4,k=vFak(W,H);
+function vZeichne(c,W,H){if(VNEU[state.vorlage]){vZeichneNeu(c,W,H);return;}
+  const v=state.vorlage,L=state.layout,m=masse(W,H),S=m.S,story=H/W>1.4,k=vFak(W,H);
   const titel={spiel:vt("spielTitel"),tabelle5:vt("tabTitel"),werbung:vt("werbTitel")}[v],sub=v==="tabelle5"?vWert("v_liga"):kurz();
   const wann=[vWert("v_datum"),vWert("v_uhrzeit")].filter(Boolean).join(" · ");
   if(L==="B"){const r=vGrundB(c,W,H),fa=aufAkzent(),fa2=fa==="#ffffff"?"rgba(255,255,255,.82)":"rgba(11,14,19,.78)";
@@ -832,19 +910,85 @@ function vZeichne(c,W,H){const v=state.vorlage,L=state.layout,m=masse(W,H),S=m.S
     vBalken(c,W,H,[{label:vt("wer"),wert:vWert("v_alter")},{label:vt("wann"),wert:vWert("v_zeitraum")},{label:vt("kontaktL"),wert:vWert("v_kontakt")}],m.top+kh+S*.02,m.bot);}
   else{const rows=vTop5();if(rows.length)vTabBalken(c,W,H,rows,m.top,m.bot);else txt(c,vt("keineZeilen"),W/2,(m.top+m.bot)/2,{size:S*.03,weight:700,align:"center",color:GRAU,maxW:m.w});}
   vBadge(c,W,H);}
+/* ===== Sechs weitere Vorlagen (24.11.2026): Spieltag, Teamvorstellung, Ergebnis+, Training, Glückwunsch, Turnier/Event ===== */
+function S0(W,H){return Math.min(W,H);}
+/* Bildfeld: bei Layout A immer, bei der Teamvorstellung auch in B (rundes Foto) */
+function vBildFeld(){vf_bild.hidden=!(state.layout==="A"||(state.vorlage==="team"&&state.layout==="B"));}
+/* neutraler Personen-Platzhalter (gezeichnet, kein Foto): Kopf + Schultern, Fuß bei (cx, unten) */
+function vPerson(c,cx,unten,g){c.save();c.fillStyle="rgba(255,255,255,.78)";c.beginPath();c.arc(cx,unten-g*.66,g*.2,0,Math.PI*2);c.fill();
+  c.beginPath();c.moveTo(cx-g*.4,unten);c.bezierCurveTo(cx-g*.4,unten-g*.36,cx-g*.22,unten-g*.43,cx,unten-g*.43);c.bezierCurveTo(cx+g*.22,unten-g*.43,cx+g*.4,unten-g*.36,cx+g*.4,unten);c.closePath();c.fill();c.restore();}
+/* rundes Foto (Teamvorstellung, Layout B) */
+function vRundFoto(c,cx,cy,d){const url=vWert("v_bild"),im=url?logoImg(url):null,ok=im&&im.complete&&im.naturalWidth&&!im.failed;
+  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=d*.06;c.fillStyle="#fff";c.beginPath();c.arc(cx,cy,d/2+d*.03,0,Math.PI*2);c.fill();c.restore();
+  c.save();c.beginPath();c.arc(cx,cy,d/2,0,Math.PI*2);c.clip();
+  if(ok){const s=Math.max(d/im.naturalWidth,d/im.naturalHeight);c.drawImage(im,cx-im.naturalWidth*s/2,cy-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s);}
+  else{c.fillStyle=vMische(akzent(),"schwarz",.45);c.fillRect(cx-d/2,cy-d/2,d,d);vPerson(c,cx,cy+d/2,d*.95);}
+  c.restore();}
+/* Text in höchstens n Zeilen umbrechen */
+function vUmbruch(c,text,maxW,size,weight,n){const worte=String(text||"").split(/\s+/).filter(Boolean),z=[];let akt="";
+  for(const w of worte){const t=akt?akt+" "+w:w;if(!akt||breite(c,t,size,weight)<=maxW)akt=t;else{z.push(akt);akt=w;}}if(akt)z.push(akt);
+  if(z.length>n){const rest=z.slice(n-1).join(" ");z.length=n-1;z.push(einpassen(c,rest,maxW,size,weight,1).text);}return z;}
+function vZeilen(id){return vWert(id).split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[;|\t]/).map(x=>x.trim()));}
+function vSpiele(){return vZeilen("v_st_zeilen").slice(0,8).map(z=>({tag:z[0]||"",zeit:z[1]||"",team:z[2]||"",gegner:z[3]||""}));}
+function vHighlights(){return vZeilen("v_eh_zeilen").slice(0,5).map(z=>({pos:"",name:z[0]||"",pkt:z[1]||""}));}
+function vErg(){return vWert("v_eh_ergebnis").replace(/\s*:\s*/," : ");}
+function vSpielText(r){return [r.team,r.gegner?vt("vs")+" "+r.gegner:""].filter(Boolean).join("  ");}
+/* Spielliste (Spieltag): links Tag + Zeit, rechts Mannschaft vs. Gegner; modus "dunkel" oder "farbe" */
+function vSpielListe(c,W,H,rows,top,bot,modus){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,grund=modus==="farbe"?aufAkzent():"#fff",linie=modus==="farbe"?grund:"#4A5768";
+  if(!rows.length){txt(c,vt("keineSpiele"),W/2,(top+bot)/2,{size:S*.026,weight:700,align:"center",color:modus==="farbe"?grund:GRAU,maxW:w});return;}
+  const n=rows.length,h=Math.min(S*.1*k,(bot-top)/n),z=Math.min(S*.034*k,h*.4),lw=w*.3;let y=top+Math.max(0,(bot-top-n*h)/2);
+  rows.forEach((r,i)=>{if(i){c.save();c.strokeStyle=linie;c.globalAlpha=.35;c.lineWidth=Math.max(1,S*.0015);c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.stroke();c.restore();}
+    txt(c,(r.tag+" "+r.zeit).trim().toUpperCase(),x+S*.01,y+h/2,{size:z,weight:900,baseline:"middle",color:modus==="farbe"?grund:akzent(),maxW:lw-S*.02});
+    const e=einpassen(c,vSpielText(r).toUpperCase(),w-lw-S*.01,z,800,.6);txt(c,e.text,x+lw,y+h/2,{size:e.size,weight:800,baseline:"middle",color:grund});y+=h;});}
+/* Je Vorlage: name (Knopf-Info), titel/sub (Kopfzeile), bild (Platzhalter A), anteil (Bildhöhe A: [Post, Story]), A/B/C = Zeichnen */
+const VNEU={
+ spieltag:{name:"nSpieltag",titel:"stGrafik",sub:()=>vWert("v_st_titel"),anteil:[.26,.32],
+  A:(c,W,H,t,b)=>vSpielListe(c,W,H,vSpiele(),t,b,"dunkel"),
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),kh=S*.15*k;vStapel(c,W,[{t:vt("stGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2},{t:vWert("v_st_titel"),size:S*.048,weight:900}],r.top,r.top+kh,fa,k);vSpielListe(c,W,H,vSpiele(),r.top+kh+S*.02,r.bot,"farbe");},
+  C:(c,W,H,t,b)=>{const s=vSpiele();if(!s.length){vSpielListe(c,W,H,s,t,b,"dunkel");return;}vBalken(c,W,H,s.map(r=>({label:(r.tag+" "+r.zeit).trim(),wert:vSpielText(r)})),t,b);}},
+ team:{name:"nTeam",titel:"tmGrafik",sub:()=>vWert("v_tm_team")||kurz(),bild:"person",anteil:[.52,.56],
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_tm_name"),size:S*.066,weight:900,upper:true,gap:S*.008},{t:vWert("v_tm_position"),size:S*.042,weight:900,color:akzent(),gap:S*.004},{t:[vWert("v_tm_team"),kurz()].filter(Boolean).join(" · "),size:S*.03,weight:600,color:GRAU_HELL}],t,b,"#fff",k);},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),d=S*(H/W>1.4?.3:.2)*k;vRundFoto(c,W/2,r.top+d/2,d);vStapel(c,W,[{t:vt("tmGrafik"),size:S*.032,weight:800,upper:true,spacing:4,color:fa2,gap:S*.01},{t:vWert("v_tm_name"),size:S*.075,weight:900,upper:true,gap:S*.01},{t:vWert("v_tm_position"),size:S*.045,weight:900},{t:vWert("v_tm_team"),size:S*.032,weight:700,color:fa2}],r.top+d+S*.02,r.bot,fa,k);},
+  C:(c,W,H,t,b)=>vBalken(c,W,H,[{label:vt("nameL"),wert:vWert("v_tm_name")},{label:vt("positionL"),wert:vWert("v_tm_position")},{label:vt("teamL"),wert:[vWert("v_tm_team"),kurz()].filter(Boolean).join(" · ")}],t,b)},
+ ergebnisHL:{name:"nErgebnisHL",titel:"ehGrafik",sub:()=>kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),anteil:[.3,.34],
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.17*k;vStapel(c,W,[{t:vErg(),size:S*.1,weight:900,color:akzent()},{t:kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),size:S*.032,weight:800,upper:true}],t,t+kh,"#fff",k);vListe(c,W,H,vHighlights(),t+kh+S*.01,b,"dunkel","");},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),kh=S*.24*k;vStapel(c,W,[{t:vt("ehGrafik"),size:S*.032,weight:800,upper:true,spacing:4,color:fa2},{t:vErg(),size:S*.12,weight:900},{t:kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),size:S*.034,weight:800,upper:true,color:fa2}],r.top,r.top+kh,fa,k);vListe(c,W,H,vHighlights(),r.top+kh+S*.02,r.bot,"farbe","");},
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.13*k;txt(c,vErg(),W/2,t+kh*.42,{size:S*.085*k,weight:900,align:"center",baseline:"middle",color:akzent(),maxW:W*.8});
+    txt(c,vt("ehTop").toUpperCase(),W/2,t+kh*.92,{size:S*.022*k,weight:800,align:"center",baseline:"middle",color:GRAU,spacing:3});const h=vHighlights();if(h.length)vTabBalken(c,W,H,h,t+kh+S*.02,b,"");}},
+ training:{name:"nTraining",titel:"trGrafik",sub:()=>kurz(),
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_tr_gruppe"),size:S*.07,weight:900,upper:true,gap:S*.008},{t:vWert("v_tr_tag"),size:S*.04,weight:800,gap:S*.004},{t:vWert("v_tr_zeit"),size:S*.044,weight:900,color:akzent(),gap:S*.004},{t:vWert("v_tr_ort"),size:S*.03,weight:600,color:GRAU_HELL}],t,b,"#fff",k);},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vt("trGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.02},{t:vWert("v_tr_gruppe"),size:S*.11,weight:900,upper:true,gap:S*.03},{t:vWert("v_tr_tag"),size:S*.045,weight:800},{t:vWert("v_tr_zeit"),size:S*.055,weight:900,gap:S*.03},{t:vWert("v_tr_ort"),size:S*.032,weight:700,color:fa2}],r.top,r.bot,fa,k);},
+  C:(c,W,H,t,b)=>vBalken(c,W,H,[{label:vt("teamL"),wert:vWert("v_tr_gruppe")},{label:vt("tagL"),wert:vWert("v_tr_tag")},{label:vt("zeitL"),wert:vWert("v_tr_zeit")},{label:vt("ortL"),wert:vWert("v_tr_ort")}],t,b)},
+ glueckwunsch:{name:"nGlueckwunsch",titel:"gwGrafik",sub:()=>kurz(),
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_gw_titel"),size:S*.06,weight:900,upper:true,gap:S*.012},{t:vWert("v_gw_name"),size:S*.05,weight:900,color:akzent(),gap:S*.006},{t:vWert("v_gw_anlass"),size:S*.034,weight:700,color:GRAU_HELL}],t,b,"#fff",k);},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),tz=vUmbruch(c,vWert("v_gw_titel").toUpperCase(),W*.8,S*.085*k,900,2);vStapel(c,W,[...tz.map((z,i)=>({t:z,size:S*.085,weight:900,gap:i===tz.length-1?S*.035:0})),{t:vWert("v_gw_name"),size:S*.06,weight:900,gap:S*.012},{t:vWert("v_gw_anlass"),size:S*.036,weight:700,color:fa2}],r.top,r.bot,fa,k);},
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.12*k;txt(c,vWert("v_gw_titel").toUpperCase(),W/2,t+kh/2,{size:S*.055*k,weight:900,align:"center",baseline:"middle",maxW:W*.82});
+    vBalken(c,W,H,[{label:vt("nameL"),wert:vWert("v_gw_name")},{label:vt("anlassL"),wert:vWert("v_gw_anlass")},{label:vt("teamL"),wert:kurz()}],t+kh+S*.02,b);}},
+ event:{name:"nEvent",titel:"evGrafik",sub:()=>kurz(),anteil:[.36,.42],
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H),tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.03*k,600,2);vStapel(c,W,[{t:vWert("v_ev_titel"),size:S*.066,weight:900,upper:true,gap:S*.008},{t:[vWert("v_ev_datum"),vWert("v_ev_ort")].filter(Boolean).join(" · "),size:S*.038,weight:900,color:akzent(),gap:S*.014},...tx.map(z=>({t:z,size:S*.03,weight:600,color:GRAU_HELL}))],t,b,"#fff",k);},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.034*k,700,3);vStapel(c,W,[{t:vt("evGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.02},{t:vWert("v_ev_titel"),size:S*.09,weight:900,upper:true,gap:S*.025},{t:vWert("v_ev_datum"),size:S*.05,weight:900},{t:vWert("v_ev_ort"),size:S*.036,weight:800,gap:S*.03},...tx.map(z=>({t:z,size:S*.034,weight:700,color:fa2}))],r.top,r.bot,fa,k);},
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.12*k;txt(c,vWert("v_ev_titel").toUpperCase(),W/2,t+kh/2,{size:S*.06*k,weight:900,align:"center",baseline:"middle",maxW:W*.82});
+    const tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.03*k,600,3),th=tx.length?S*.045*k*tx.length+S*.03:0;
+    vBalken(c,W,H,[{label:vt("datumL"),wert:vWert("v_ev_datum")},{label:vt("ortL"),wert:vWert("v_ev_ort")}],t+kh+S*.02,b-th);
+    if(tx.length)vStapel(c,W,tx.map(z=>({t:z,size:S*.03,weight:600,color:GRAU_HELL})),b-th,b,GRAU_HELL,k);}}};
+function vZeichneNeu(c,W,H){const d=VNEU[state.vorlage],L=state.layout,m=masse(W,H),S=m.S,k=vFak(W,H),story=H/W>1.4;
+  if(L==="B"){const r=vGrundB(c,W,H),fa=aufAkzent(),fa2=fa==="#ffffff"?"rgba(255,255,255,.82)":"rgba(11,14,19,.78)";d.B(c,W,H,r,fa,fa2,k);vBadge(c,W,H,true);return;}
+  frame(c,W,H);eyebrow(c,W,H,vt(d.titel),d.sub());
+  if(L==="A"){const a=d.anteil||[.42,.5],bh=(m.bot-m.top)*(story?a[1]:a[0]),t2=m.top+bh+S*.03;vBild(c,m.x,m.top,m.w,bh,d.bild);d.A(c,W,H,t2,m.bot,k);vBadge(c,W,H);return;}
+  d.C(c,W,H,m.top,m.bot,k);vBadge(c,W,H);}
 function renderVorlage(){drawAll((c,W,H)=>vZeichne(c,W,H));
-  info("<b>"+esc({spiel:vt("vSpiel"),tabelle5:vt("vTabelle"),werbung:vt("vWerbung")}[state.vorlage])+"</b> · Layout "+esc(state.layout)+"<br>"+esc(vt("info")));}
+  info("<b>"+esc(({spiel:vt("vSpiel"),tabelle5:vt("vTabelle"),werbung:vt("vWerbung")})[state.vorlage]||vt(VNEU[state.vorlage].name))+"</b> · Layout "+esc(state.layout)+"<br>"+esc(vt("info")));}
 function vorlageAn(v){state.vorlage=v;state.type=null;state.seite=0;document.body.classList.add("vorlage-aktiv");
   document.querySelectorAll("#typeSeg button").forEach(b=>b.classList.remove("active"));
   document.querySelectorAll("#vorlageSeg button").forEach(b=>b.classList.toggle("active",b.dataset.vorlage===v));
-  vorlageWrap.hidden=false;for(const k in VFELDER)document.getElementById("vf_"+k).hidden=(k!==v);vf_bild.hidden=state.layout!=="A";
+  vorlageWrap.hidden=false;for(const k in VFELDER)document.getElementById("vf_"+k).hidden=(k!==v);vBildFeld();
   gameWrap.hidden=weekWrap.hidden=teamWrap.hidden=ergebnisFields.hidden=manualListWrap.hidden=true;hinweis.hidden=true;if(refresh)refresh.style.display="none";
   render();}
 function vorlageAus(){if(!state.vorlage)return;state.vorlage=null;document.body.classList.remove("vorlage-aktiv");vorlageWrap.hidden=true;
   document.querySelectorAll("#vorlageSeg button").forEach(b=>b.classList.remove("active"));}
 document.querySelectorAll("#vorlageSeg button").forEach(b=>b.addEventListener("click",()=>vorlageAn(b.dataset.vorlage)));
 document.querySelectorAll("#layoutSeg button").forEach(b=>b.addEventListener("click",()=>{state.layout=b.dataset.layout;
-  document.querySelectorAll("#layoutSeg button").forEach(x=>x.classList.toggle("active",x.dataset.layout===state.layout));vf_bild.hidden=state.layout!=="A";if(state.vorlage)render();}));
+  document.querySelectorAll("#layoutSeg button").forEach(x=>x.classList.toggle("active",x.dataset.layout===state.layout));vBildFeld();if(state.vorlage)render();}));
 [...Object.keys(VBEISPIEL),"v_bild"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{if(state.vorlage)render();}));
 
 /* ===== Start: Verein und Sponsoren laden, Spiele und Tabellen erst bei Auswahl ===== */
