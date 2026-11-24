@@ -857,9 +857,34 @@ function vFarbenB(){const bg=vHinterB(),fa=vTextAuf(bg,vMische(bg,"schwarz",.25)
 /* Akzent als Schrift auf dunklen Flächen: notfalls aufhellen, bis 4,5:1 */
 let _vAkzText={f:null,t:null};
 function vAkzentText(){const a=akzent();if(_vAkzText.f===a)return _vAkzText.t;let t=a;for(let i=1;i<=10&&vKontrast(t,V_DUNKEL)<4.5;i++)t=vMische(a,"weiss",i*.1);_vAkzText={f:a,t};return t;}
+/* ===== Rahmenfarben Layout A/C (24.11.2026) =====
+   Dunkler Rahmen wie bisher. Ist die Vereinsfarbe so dunkel, dass der Generator sie sonst durch Weiß
+   ersetzt (Helligkeit < MIN_HELLIGKEIT), bekommen die neuen Vorlagen in A und C einen HELLEN Rahmen,
+   damit die Vereinsfarbe sichtbar bleibt. Schrift dort dunkel; Vereinsfarbe als Schrift mind. 4,5:1. */
+function vVereinsfarbe(){return vGueltig(VEREIN&&VEREIN.akzent_farbe)||vGueltig(VEREIN&&VEREIN.thema_farbe)||akzent();}
+function vHellerRahmen(){const l=helligkeit(vVereinsfarbe());return l!==null&&l<MIN_HELLIGKEIT;}
+const V_HELL_GRUND="#E6EAF0",V_HELL_KARTE="#FFFFFF",V_HELL_BALKEN="#F1F4F8";
+function vRahmenFarben(){
+  if(!vHellerRahmen())return {hell:false,text:"#fff",text2:GRAU_HELL,text3:GRAU,bar:"#161D26",barRand:"#2C3746",linie:"#4A5768",
+    akzFill:akzent(),akzText:vAkzentText(),balkenFill:vMische(akzent(),"schwarz",.55),balkenText:"#fff",badgeBg:"rgba(255,255,255,.08)",badgeRand:"#4A5768"};
+  const f=vVereinsfarbe();let t=f;for(let i=1;i<=10&&vKontrast(t,V_HELL_BALKEN)<4.5;i++)t=vMische(f,"schwarz",i*.1);
+  return {hell:true,text:"#0B0E13",text2:"#3A4553",text3:"#535E6C",bar:V_HELL_BALKEN,barRand:"#D5DCE5",linie:"#B8C2CE",
+    akzFill:f,akzText:t,balkenFill:vMische(f,"weiss",.72),balkenText:"#0B0E13",badgeBg:"rgba(11,14,19,.78)",badgeRand:"rgba(11,14,19,.78)"};}
+let VR=null;
+/* Rahmen + Kopfzeile für Layout A/C: dunkel = bisherige frame()/eyebrow(), hell = eigene Fassung */
+function vRahmen(c,W,H,titel,sub){if(!VR.hell){frame(c,W,H);eyebrow(c,W,H,titel,sub);return;}
+  const m=masse(W,H),S=m.S,f=VR.akzFill;sub=datumPunkt(sub);
+  c.fillStyle=V_HELL_GRUND;c.fillRect(0,0,W,H);c.fillStyle=V_HELL_KARTE;rr(c,W*.045,H*.045,W*.91,H*.91,S*.03);c.fill();
+  c.save();c.fillStyle=f;c.beginPath();c.moveTo(W,0);c.lineTo(W,H*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();
+  /* Sponsor-Bereich bleibt dunkel (der Sponsorkasten ist für dunklen Grund gebaut) */
+  const su=m.sLabelY-S*.04,ende=H*.955;c.save();rr(c,W*.045,su,W*.91,ende-su,S*.03);c.clip();c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,ende-su);c.restore();
+  c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,S*.03);drawSponsors(c,W,H);
+  const b=headerBrand(c,W,H),tx=b.tx+S*.028,mw=W*.8-tx;c.fillStyle=f;rr(c,b.tx,b.cy-S*.03,S*.011,S*.06,3);c.fill();
+  txt(c,titel,tx,b.cy-S*.006,{size:S*.032,weight:900,spacing:2,upper:true,maxW:mw,color:VR.text});
+  txt(c,einpassen(c,sub||"",mw,S*.021,600,.8).text,tx,b.cy+S*.03,{size:S*.021,weight:600,color:VR.text3,maxW:mw});}
 /* Hinweis "Beispieldaten" unter der Kopfzeile rechts, solange ein Beispielwert drinsteht */
 function vBadge(c,W,H,aufFarbe){if(!vIstBeispiel())return;const m=masse(W,H),S=m.S,t=vt("beispiel").toUpperCase(),z=S*.019,w=breite(c,t,z,800)+t.length*2+S*.036,h=S*.036,x=W*.91-w,y=m.kopfY+m.kopfH+S*.002;
-  c.save();c.fillStyle=aufFarbe?"rgba(0,0,0,.6)":"rgba(255,255,255,.08)";rr(c,x,y,w,h,h/2);c.fill();c.lineWidth=Math.max(2,S*.002);c.strokeStyle=aufFarbe?"rgba(255,255,255,.6)":"#4A5768";c.stroke();c.restore();
+  c.save();c.fillStyle=aufFarbe?"rgba(0,0,0,.6)":VR.badgeBg;rr(c,x,y,w,h,h/2);c.fill();c.lineWidth=Math.max(2,S*.002);c.strokeStyle=aufFarbe?"rgba(255,255,255,.6)":VR.badgeRand;c.stroke();c.restore();
   txt(c,t,x+w/2,y+h/2,{size:z,weight:800,align:"center",baseline:"middle",color:"#fff",spacing:2});}
 /* Vereinslogo auf weißer Kachel, Mitte (cx, cy), Kantenlänge g */
 function vLogoKachel(c,cx,cy,g){const a=logoBereich(),pad=g*.08;c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=g*.08;c.fillStyle="#fff";rr(c,cx-g/2,cy-g/2,g,g,g*.14);c.fill();c.restore();
@@ -868,7 +893,7 @@ function vLogoKachel(c,cx,cy,g){const a=logoBereich(),pad=g*.08;c.save();c.shado
 function vBild(c,x,y,w,h,platzhalter){const S=Math.min(w,h),url=vWert("v_bild"),im=url?logoImg(url):null,ok=im&&im.complete&&im.naturalWidth&&!im.failed;
   c.save();rr(c,x,y,w,h,Math.min(w,h)*.06);c.clip();
   if(ok){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih);}
-  else{const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,akzent());g.addColorStop(1,vMische(akzent(),"schwarz",.45));c.fillStyle=g;c.fillRect(x,y,w,h);
+  else{const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,VR.akzFill);g.addColorStop(1,vMische(VR.akzFill,"schwarz",.45));c.fillStyle=g;c.fillRect(x,y,w,h);
     c.globalAlpha=.1;c.fillStyle="#fff";for(let i=-h;i<w;i+=S*.16){c.beginPath();c.moveTo(x+i,y+h);c.lineTo(x+i+S*.06,y+h);c.lineTo(x+i+S*.06+h,y);c.lineTo(x+i+h,y);c.closePath();c.fill();}c.globalAlpha=1;
     if(platzhalter==="person")vPerson(c,x+w/2,y+h,Math.min(h*.9,w*.5));else vLogoKachel(c,x+w/2,y+h/2,Math.min(h*.62,w*.4));}
   c.restore();}
@@ -880,11 +905,11 @@ function vStapel(c,W,zeilen,top,bot,farbe,fak){fak=fak||1;zeilen=zeilen.map(z=>O
   for(const z of zeilen){const h=hoehe(z),t=z.upper?String(z.t||"").toUpperCase():String(z.t||""),e=einpassen(c,t,W*.8,z.size,z.weight||800,.5);
     if(e.text)txt(c,e.text,W/2,y+h/2,{size:e.size,weight:z.weight||800,align:"center",baseline:"middle",color:z.color||farbe,spacing:z.spacing||0});y+=h+(z.gap||0);}}
 /* Top 5 als Liste; modus "dunkel" (Rahmen) oder "farbe" (Vereinsfarbe als Hintergrund) */
-function vListe(c,W,H,rows,top,bot,modus,einheit){const m=masse(W,H),S=m.S,x=m.x,w=m.w,grund=modus==="farbe"?VB.fa:"#fff",linie=modus==="farbe"?grund:"#4A5768";
-  if(!rows.length){txt(c,vt("keineZeilen"),W/2,(top+bot)/2,{size:S*.028,weight:700,align:"center",color:modus==="farbe"?grund:GRAU,maxW:w});return;}
+function vListe(c,W,H,rows,top,bot,modus,einheit){const m=masse(W,H),S=m.S,x=m.x,w=m.w,grund=modus==="farbe"?VB.fa:VR.text,linie=modus==="farbe"?grund:VR.linie;
+  if(!rows.length){txt(c,vt("keineZeilen"),W/2,(top+bot)/2,{size:S*.028,weight:700,align:"center",color:modus==="farbe"?grund:VR.text3,maxW:w});return;}
   const k=vFak(W,H),n=rows.length,h=Math.min(S*.085*k,(bot-top)/n);let y=top+Math.max(0,(bot-top-n*h)/2);
   rows.forEach((r,i)=>{const eigen=vEigen(r.name),z=Math.min(S*.036*k,h*.46),gw=eigen?900:700;let f=grund;
-    if(eigen){if(modus==="farbe"){c.save();c.fillStyle=grund===V_WEISS?"rgba(0,0,0,.22)":"rgba(255,255,255,.3)";rr(c,x-S*.01,y+h*.08,w+S*.02,h*.84,S*.014);c.fill();c.restore();}else f=vAkzentText();}
+    if(eigen){if(modus==="farbe"){c.save();c.fillStyle=grund===V_WEISS?"rgba(0,0,0,.22)":"rgba(255,255,255,.3)";rr(c,x-S*.01,y+h*.08,w+S*.02,h*.84,S*.014);c.fill();c.restore();}else f=VR.akzText;}
     if(i){c.save();c.strokeStyle=linie;c.globalAlpha=.35;c.lineWidth=Math.max(1,S*.0015);c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.stroke();c.restore();}
     txt(c,r.pos?r.pos+".":"",x+S*.015,y+h/2,{size:z,weight:900,baseline:"middle",color:f});
     const pk=r.pkt?r.pkt+(einheit===undefined?" "+vt("pkt"):""):"",pw=pk?breite(c,pk,z,800):0;
@@ -892,28 +917,28 @@ function vListe(c,W,H,rows,top,bot,modus,einheit){const m=masse(W,H),S=m.S,x=m.x
     if(pk)txt(c,pk,x+w-S*.015,y+h/2,{size:z,weight:800,align:"right",baseline:"middle",color:f});y+=h;});}
 /* Layout C: Datenzeilen als Balken {label, wert} */
 function vBalken(c,W,H,reihen,top,bot){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,n=reihen.length,gap=S*.022*k,h=Math.min(S*.13*k,(bot-top-gap*(n-1))/n);let y=top+Math.max(0,(bot-top-(n*h+(n-1)*gap))/2);
-  for(const r of reihen){c.save();c.fillStyle="#161D26";rr(c,x,y,w,h,S*.018);c.fill();c.lineWidth=Math.max(2,S*.0022);c.strokeStyle="#2C3746";c.stroke();c.fillStyle=akzent();rr(c,x,y,S*.012,h,S*.006);c.fill();c.restore();
-    const lw=w*.3;txt(c,String(r.label).toUpperCase(),x+S*.04,y+h/2,{size:S*.022*k,weight:800,baseline:"middle",color:vAkzentText(),spacing:2,maxW:lw-S*.04});
-    const vx=x+lw+S*.02,vw=w-lw-S*.06,e=einpassen(c,r.wert,vw,Math.min(S*.046*k,h*.42),800,.45);txt(c,e.text,vx,y+h/2,{size:e.size,weight:800,baseline:"middle",color:"#fff"});
+  for(const r of reihen){c.save();c.fillStyle=VR.bar;rr(c,x,y,w,h,S*.018);c.fill();c.lineWidth=Math.max(2,S*.0022);c.strokeStyle=VR.barRand;c.stroke();c.fillStyle=VR.akzFill;rr(c,x,y,S*.012,h,S*.006);c.fill();c.restore();
+    const lw=w*.3;txt(c,String(r.label).toUpperCase(),x+S*.04,y+h/2,{size:S*.022*k,weight:800,baseline:"middle",color:VR.akzText,spacing:2,maxW:lw-S*.04});
+    const vx=x+lw+S*.02,vw=w-lw-S*.06,e=einpassen(c,r.wert,vw,Math.min(S*.046*k,h*.42),800,.45);txt(c,e.text,vx,y+h/2,{size:e.size,weight:800,baseline:"middle",color:VR.text});
     y+=h+gap;}}
 /* Layout C Tabelle: Balkenlänge nach Punkten, eigener Verein in Vereinsfarbe */
 function vTabBalken(c,W,H,rows,top,bot,einheit){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,n=rows.length,gap=S*.02*k,h=Math.min(S*.115*k,(bot-top-gap*(n-1))/n);let y=top+Math.max(0,(bot-top-(n*h+(n-1)*gap))/2);
   const zahl=r=>parseFloat(String(r.pkt).replace(",","."))||0,maxP=Math.max(1,...rows.map(zahl)),nrW=S*.08,bx=x+nrW,bw=w-nrW;
-  for(const r of rows){const eigen=vEigen(r.name),name=String(r.name).toUpperCase(),schrift=eigen?vTextAuf(akzent()):"#fff";
+  for(const r of rows){const eigen=vEigen(r.name),name=String(r.name).toUpperCase(),schrift=eigen?vTextAuf(VR.akzFill):VR.balkenText;
     let anteil=Math.max(.32,zahl(r)/maxP);if(eigen)anteil=Math.min(1,Math.max(anteil,(breite(c,name,S*.032*k,800)+S*.07)/bw));
-    txt(c,r.pos,x+nrW*.45,y+h/2,{size:S*.04*k,weight:900,align:"center",baseline:"middle",color:eigen?vAkzentText():"#fff"});
-    c.save();c.fillStyle="#161D26";rr(c,bx,y,bw,h,S*.016);c.fill();c.fillStyle=eigen?akzent():vMische(akzent(),"schwarz",.55);rr(c,bx,y,bw*anteil,h,S*.016);c.fill();c.restore();
+    txt(c,r.pos,x+nrW*.45,y+h/2,{size:S*.04*k,weight:900,align:"center",baseline:"middle",color:eigen?VR.akzText:VR.text});
+    c.save();c.fillStyle=VR.bar;rr(c,bx,y,bw,h,S*.016);c.fill();c.fillStyle=eigen?VR.akzFill:VR.balkenFill;rr(c,bx,y,bw*anteil,h,S*.016);c.fill();c.restore();
     const pk=r.pkt?r.pkt+(einheit===undefined?" "+vt("pkt"):""):"",pw=pk?breite(c,pk,S*.032*k,800):0;
     c.save();if(schrift===V_WEISS){c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=S*.008;}
     const e=einpassen(c,name,bw-pw-S*.09,S*.032*k,800,.6);txt(c,e.text,bx+S*.03,y+h/2,{size:e.size,weight:800,baseline:"middle",color:schrift});
-    if(pk)txt(c,pk,bx+bw-S*.03,y+h/2,{size:S*.032*k,weight:800,align:"right",baseline:"middle",color:"#fff"});c.restore();
+    if(pk)txt(c,pk,bx+bw-S*.03,y+h/2,{size:S*.032*k,weight:800,align:"right",baseline:"middle",color:eigen&&anteil>=.999?schrift:(VR.hell?VR.balkenText:"#fff")});c.restore();
     y+=h+gap;}}
 /* Layout B: Vereinsfarbe als großer Hintergrund, Logo oben mittig, Sponsor unten auf dunklem Streifen */
 function vGrundB(c,W,H){const m=masse(W,H),S=m.S,g=c.createLinearGradient(0,0,W,H);VB=vFarbenB();g.addColorStop(0,VB.von);g.addColorStop(1,VB.bis);c.fillStyle=g;c.fillRect(0,0,W,H);
   c.save();c.globalAlpha=.08;c.fillStyle="#000";c.beginPath();c.moveTo(0,H*.62);c.lineTo(W,H*.38);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();c.restore();
   const su=m.sLabelY-S*.05;c.fillStyle="#0B0E13";c.fillRect(0,su,W,H-su);drawSponsors(c,W,H);
   const lg=m.kopfH*1.25*vFak(W,H);vLogoKachel(c,W/2,m.kopfY+lg/2,lg);return {top:m.kopfY+lg+S*.04,bot:su-S*.04,fa:VB.fa,fa2:VB.fa2,hl:VB.hl};}
-function vZeichne(c,W,H){if(VNEU[state.vorlage]){vZeichneNeu(c,W,H);return;}
+function vZeichne(c,W,H){VR=vRahmenFarben();if(VNEU[state.vorlage]){vZeichneNeu(c,W,H);return;}
   const v=state.vorlage,L=state.layout,m=masse(W,H),S=m.S,story=H/W>1.4,k=vFak(W,H);
   const titel={spiel:vt("spielTitel"),tabelle5:vt("tabTitel"),werbung:vt("werbTitel")}[v],sub=v==="tabelle5"?vWert("v_liga"):kurz();
   const wann=[vWert("v_datum"),vWert("v_uhrzeit")].filter(Boolean).join(" · ");
@@ -924,19 +949,19 @@ function vZeichne(c,W,H){if(VNEU[state.vorlage]){vZeichneNeu(c,W,H);return;}
     else vStapel(c,W,[{t:titel,size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.02},{t:vt("machMit"),size:S*.11,weight:900,color:r.hl,upper:true,gap:S*.03},{t:vWert("v_alter"),size:S*.045,weight:800},
       {t:vWert("v_zeitraum"),size:S*.05,weight:900,gap:S*.03},{t:vWert("v_kontakt"),size:S*.032,weight:700,color:fa2}],r.top,r.bot,fa,k);
     vBadge(c,W,H,true);return;}
-  frame(c,W,H);eyebrow(c,W,H,titel,sub);
+  vRahmen(c,W,H,titel,sub);
   if(L==="A"){const bh=(m.bot-m.top)*(v==="tabelle5"?(story?.36:.28):(story?.5:.42)),t2=m.top+bh+S*.03;vBild(c,m.x,m.top,m.w,bh);
     if(v==="spiel")vStapel(c,W,[{t:kurz(),size:S*.046,weight:900,upper:true},{t:vt("vs")+" "+vWert("v_gegner"),size:S*.046,weight:900,upper:true,gap:S*.014},
-      {t:wann,size:S*.044,weight:900,color:vAkzentText(),gap:S*.004},{t:vWert("v_halle"),size:S*.03,weight:600,color:GRAU_HELL}],t2,m.bot,"#fff",k);
+      {t:wann,size:S*.044,weight:900,color:VR.akzText,gap:S*.004},{t:vWert("v_halle"),size:S*.03,weight:600,color:VR.text2}],t2,m.bot,VR.text,k);
     else if(v==="werbung")vStapel(c,W,[{t:vt("machMit"),size:S*.07,weight:900,upper:true,gap:S*.008},{t:vWert("v_alter"),size:S*.038,weight:800,gap:S*.004},
-      {t:vWert("v_zeitraum"),size:S*.042,weight:900,color:vAkzentText(),gap:S*.004},{t:vWert("v_kontakt"),size:S*.028,weight:600,color:GRAU_HELL}],t2,m.bot,"#fff",k);
+      {t:vWert("v_zeitraum"),size:S*.042,weight:900,color:VR.akzText,gap:S*.004},{t:vWert("v_kontakt"),size:S*.028,weight:600,color:VR.text2}],t2,m.bot,VR.text,k);
     else vListe(c,W,H,vTop5(),t2,m.bot,"dunkel");
     vBadge(c,W,H);return;}
   /* Layout C: Daten im Vordergrund */
   if(v==="spiel")vBalken(c,W,H,[{label:vt("datumL"),wert:vWert("v_datum")},{label:vt("anpfiff"),wert:vWert("v_uhrzeit")},{label:vt("gegnerL"),wert:vWert("v_gegner")},{label:vt("halleL"),wert:vWert("v_halle")}],m.top,m.bot);
-  else if(v==="werbung"){const kh=S*.1*k;txt(c,vt("machMit").toUpperCase(),W/2,m.top+kh/2,{size:S*.06*k,weight:900,align:"center",baseline:"middle",maxW:m.w});
+  else if(v==="werbung"){const kh=S*.1*k;txt(c,vt("machMit").toUpperCase(),W/2,m.top+kh/2,{size:S*.06*k,weight:900,align:"center",baseline:"middle",maxW:m.w,color:VR.text});
     vBalken(c,W,H,[{label:vt("wer"),wert:vWert("v_alter")},{label:vt("wann"),wert:vWert("v_zeitraum")},{label:vt("kontaktL"),wert:vWert("v_kontakt")}],m.top+kh+S*.02,m.bot);}
-  else{const rows=vTop5();if(rows.length)vTabBalken(c,W,H,rows,m.top,m.bot);else txt(c,vt("keineZeilen"),W/2,(m.top+m.bot)/2,{size:S*.03,weight:700,align:"center",color:GRAU,maxW:m.w});}
+  else{const rows=vTop5();if(rows.length)vTabBalken(c,W,H,rows,m.top,m.bot);else txt(c,vt("keineZeilen"),W/2,(m.top+m.bot)/2,{size:S*.03,weight:700,align:"center",color:VR.text3,maxW:m.w});}
   vBadge(c,W,H);}
 /* ===== Sechs weitere Vorlagen (24.11.2026): Spieltag, Teamvorstellung, Ergebnis+, Training, Glückwunsch, Turnier/Event ===== */
 function S0(W,H){return Math.min(W,H);}
@@ -962,11 +987,11 @@ function vHighlights(){return vZeilen("v_eh_zeilen").slice(0,5).map(z=>({pos:"",
 function vErg(){return vWert("v_eh_ergebnis").replace(/\s*:\s*/," : ");}
 function vSpielText(r){return [r.team,r.gegner?vt("vs")+" "+r.gegner:""].filter(Boolean).join("  ");}
 /* Spielliste (Spieltag): links Tag + Zeit, rechts Mannschaft vs. Gegner; modus "dunkel" oder "farbe" */
-function vSpielListe(c,W,H,rows,top,bot,modus){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,grund=modus==="farbe"?VB.fa:"#fff",linie=modus==="farbe"?grund:"#4A5768";
-  if(!rows.length){txt(c,vt("keineSpiele"),W/2,(top+bot)/2,{size:S*.026,weight:700,align:"center",color:modus==="farbe"?grund:GRAU,maxW:w});return;}
+function vSpielListe(c,W,H,rows,top,bot,modus){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,grund=modus==="farbe"?VB.fa:VR.text,linie=modus==="farbe"?grund:VR.linie;
+  if(!rows.length){txt(c,vt("keineSpiele"),W/2,(top+bot)/2,{size:S*.026,weight:700,align:"center",color:modus==="farbe"?grund:VR.text3,maxW:w});return;}
   const n=rows.length,h=Math.min(S*.1*k,(bot-top)/n),z=Math.min(S*.034*k,h*.4),lw=w*.3;let y=top+Math.max(0,(bot-top-n*h)/2);
   rows.forEach((r,i)=>{if(i){c.save();c.strokeStyle=linie;c.globalAlpha=.35;c.lineWidth=Math.max(1,S*.0015);c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.stroke();c.restore();}
-    txt(c,(r.tag+" "+r.zeit).trim().toUpperCase(),x+S*.01,y+h/2,{size:z,weight:900,baseline:"middle",color:modus==="farbe"?grund:vAkzentText(),maxW:lw-S*.02});
+    txt(c,(r.tag+" "+r.zeit).trim().toUpperCase(),x+S*.01,y+h/2,{size:z,weight:900,baseline:"middle",color:modus==="farbe"?grund:VR.akzText,maxW:lw-S*.02});
     const e=einpassen(c,vSpielText(r).toUpperCase(),w-lw-S*.01,z,800,.6);txt(c,e.text,x+lw,y+h/2,{size:e.size,weight:800,baseline:"middle",color:grund});y+=h;});}
 /* Je Vorlage: name (Knopf-Info), titel/sub (Kopfzeile), bild (Platzhalter A), anteil (Bildhöhe A: [Post, Story]), A/B/C = Zeichnen */
 const VNEU={
@@ -975,33 +1000,33 @@ const VNEU={
   B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),kh=S*.15*k;vStapel(c,W,[{t:vt("stGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2},{t:vWert("v_st_titel"),size:S*.048,weight:900,color:r.hl}],r.top,r.top+kh,fa,k);vSpielListe(c,W,H,vSpiele(),r.top+kh+S*.02,r.bot,"farbe");},
   C:(c,W,H,t,b)=>{const s=vSpiele();if(!s.length){vSpielListe(c,W,H,s,t,b,"dunkel");return;}vBalken(c,W,H,s.map(r=>({label:(r.tag+" "+r.zeit).trim(),wert:vSpielText(r)})),t,b);}},
  team:{name:"nTeam",titel:"tmGrafik",sub:()=>vWert("v_tm_team")||kurz(),bild:"person",anteil:[.52,.56],
-  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_tm_name"),size:S*.066,weight:900,upper:true,gap:S*.008},{t:vWert("v_tm_position"),size:S*.042,weight:900,color:vAkzentText(),gap:S*.004},{t:[vWert("v_tm_team"),kurz()].filter(Boolean).join(" · "),size:S*.03,weight:600,color:GRAU_HELL}],t,b,"#fff",k);},
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_tm_name"),size:S*.066,weight:900,upper:true,gap:S*.008},{t:vWert("v_tm_position"),size:S*.042,weight:900,color:VR.akzText,gap:S*.004},{t:[vWert("v_tm_team"),kurz()].filter(Boolean).join(" · "),size:S*.03,weight:600,color:VR.text2}],t,b,VR.text,k);},
   B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),d=S*(H/W>1.4?.3:.2)*k;vRundFoto(c,W/2,r.top+d/2,d);vStapel(c,W,[{t:vt("tmGrafik"),size:S*.032,weight:800,upper:true,spacing:4,color:fa2,gap:S*.01},{t:vWert("v_tm_name"),size:S*.075,weight:900,color:r.hl,upper:true,gap:S*.01},{t:vWert("v_tm_position"),size:S*.045,weight:900},{t:vWert("v_tm_team"),size:S*.032,weight:700,color:fa2}],r.top+d+S*.02,r.bot,fa,k);},
   C:(c,W,H,t,b)=>vBalken(c,W,H,[{label:vt("nameL"),wert:vWert("v_tm_name")},{label:vt("positionL"),wert:vWert("v_tm_position")},{label:vt("teamL"),wert:[vWert("v_tm_team"),kurz()].filter(Boolean).join(" · ")}],t,b)},
  ergebnisHL:{name:"nErgebnisHL",titel:"ehGrafik",sub:()=>kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),anteil:[.3,.34],
-  A:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.17*k;vStapel(c,W,[{t:vErg(),size:S*.1,weight:900,color:vAkzentText()},{t:kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),size:S*.032,weight:800,upper:true}],t,t+kh,"#fff",k);vListe(c,W,H,vHighlights(),t+kh+S*.01,b,"dunkel","");},
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.17*k;vStapel(c,W,[{t:vErg(),size:S*.1,weight:900,color:VR.akzText},{t:kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),size:S*.032,weight:800,upper:true}],t,t+kh,VR.text,k);vListe(c,W,H,vHighlights(),t+kh+S*.01,b,"dunkel","");},
   B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),kh=S*.24*k;vStapel(c,W,[{t:vt("ehGrafik"),size:S*.032,weight:800,upper:true,spacing:4,color:fa2},{t:vErg(),size:S*.12,weight:900,color:r.hl},{t:kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),size:S*.034,weight:800,upper:true,color:fa2}],r.top,r.top+kh,fa,k);vListe(c,W,H,vHighlights(),r.top+kh+S*.02,r.bot,"farbe","");},
-  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.13*k;txt(c,vErg(),W/2,t+kh*.42,{size:S*.085*k,weight:900,align:"center",baseline:"middle",color:vAkzentText(),maxW:W*.8});
-    txt(c,vt("ehTop").toUpperCase(),W/2,t+kh*.92,{size:S*.022*k,weight:800,align:"center",baseline:"middle",color:GRAU,spacing:3});const h=vHighlights();if(h.length)vTabBalken(c,W,H,h,t+kh+S*.02,b,"");}},
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.13*k;txt(c,vErg(),W/2,t+kh*.42,{size:S*.085*k,weight:900,align:"center",baseline:"middle",color:VR.akzText,maxW:W*.8});
+    txt(c,vt("ehTop").toUpperCase(),W/2,t+kh*.92,{size:S*.022*k,weight:800,align:"center",baseline:"middle",color:VR.text3,spacing:3});const h=vHighlights();if(h.length)vTabBalken(c,W,H,h,t+kh+S*.02,b,"");}},
  training:{name:"nTraining",titel:"trGrafik",sub:()=>kurz(),
-  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_tr_gruppe"),size:S*.07,weight:900,upper:true,gap:S*.008},{t:vWert("v_tr_tag"),size:S*.04,weight:800,gap:S*.004},{t:vWert("v_tr_zeit"),size:S*.044,weight:900,color:vAkzentText(),gap:S*.004},{t:vWert("v_tr_ort"),size:S*.03,weight:600,color:GRAU_HELL}],t,b,"#fff",k);},
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_tr_gruppe"),size:S*.07,weight:900,upper:true,gap:S*.008},{t:vWert("v_tr_tag"),size:S*.04,weight:800,gap:S*.004},{t:vWert("v_tr_zeit"),size:S*.044,weight:900,color:VR.akzText,gap:S*.004},{t:vWert("v_tr_ort"),size:S*.03,weight:600,color:VR.text2}],t,b,VR.text,k);},
   B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vt("trGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.02},{t:vWert("v_tr_gruppe"),size:S*.11,weight:900,color:r.hl,upper:true,gap:S*.03},{t:vWert("v_tr_tag"),size:S*.045,weight:800},{t:vWert("v_tr_zeit"),size:S*.055,weight:900,gap:S*.03},{t:vWert("v_tr_ort"),size:S*.032,weight:700,color:fa2}],r.top,r.bot,fa,k);},
   C:(c,W,H,t,b)=>vBalken(c,W,H,[{label:vt("teamL"),wert:vWert("v_tr_gruppe")},{label:vt("tagL"),wert:vWert("v_tr_tag")},{label:vt("zeitL"),wert:vWert("v_tr_zeit")},{label:vt("ortL"),wert:vWert("v_tr_ort")}],t,b)},
  glueckwunsch:{name:"nGlueckwunsch",titel:"gwGrafik",sub:()=>kurz(),
-  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_gw_titel"),size:S*.06,weight:900,upper:true,gap:S*.012},{t:vWert("v_gw_name"),size:S*.05,weight:900,color:vAkzentText(),gap:S*.006},{t:vWert("v_gw_anlass"),size:S*.034,weight:700,color:GRAU_HELL}],t,b,"#fff",k);},
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_gw_titel"),size:S*.06,weight:900,upper:true,gap:S*.012},{t:vWert("v_gw_name"),size:S*.05,weight:900,color:VR.akzText,gap:S*.006},{t:vWert("v_gw_anlass"),size:S*.034,weight:700,color:VR.text2}],t,b,VR.text,k);},
   B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),tz=vUmbruch(c,vWert("v_gw_titel").toUpperCase(),W*.8,S*.085*k,900,2);vStapel(c,W,[...tz.map((z,i)=>({t:z,size:S*.085,weight:900,color:r.hl,gap:i===tz.length-1?S*.035:0})),{t:vWert("v_gw_name"),size:S*.06,weight:900,gap:S*.012},{t:vWert("v_gw_anlass"),size:S*.036,weight:700,color:fa2}],r.top,r.bot,fa,k);},
-  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.12*k;txt(c,vWert("v_gw_titel").toUpperCase(),W/2,t+kh/2,{size:S*.055*k,weight:900,align:"center",baseline:"middle",maxW:W*.82});
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.12*k;txt(c,vWert("v_gw_titel").toUpperCase(),W/2,t+kh/2,{size:S*.055*k,weight:900,align:"center",baseline:"middle",maxW:W*.82,color:VR.text});
     vBalken(c,W,H,[{label:vt("nameL"),wert:vWert("v_gw_name")},{label:vt("anlassL"),wert:vWert("v_gw_anlass")},{label:vt("teamL"),wert:kurz()}],t+kh+S*.02,b);}},
  event:{name:"nEvent",titel:"evGrafik",sub:()=>kurz(),anteil:[.36,.42],
-  A:(c,W,H,t,b,k)=>{const S=S0(W,H),tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.03*k,600,2);vStapel(c,W,[{t:vWert("v_ev_titel"),size:S*.066,weight:900,upper:true,gap:S*.008},{t:[vWert("v_ev_datum"),vWert("v_ev_ort")].filter(Boolean).join(" · "),size:S*.038,weight:900,color:vAkzentText(),gap:S*.014},...tx.map(z=>({t:z,size:S*.03,weight:600,color:GRAU_HELL}))],t,b,"#fff",k);},
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H),tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.03*k,600,2);vStapel(c,W,[{t:vWert("v_ev_titel"),size:S*.066,weight:900,upper:true,gap:S*.008},{t:[vWert("v_ev_datum"),vWert("v_ev_ort")].filter(Boolean).join(" · "),size:S*.038,weight:900,color:VR.akzText,gap:S*.014},...tx.map(z=>({t:z,size:S*.03,weight:600,color:VR.text2}))],t,b,VR.text,k);},
   B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.034*k,700,3);vStapel(c,W,[{t:vt("evGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.02},{t:vWert("v_ev_titel"),size:S*.09,weight:900,color:r.hl,upper:true,gap:S*.025},{t:vWert("v_ev_datum"),size:S*.05,weight:900},{t:vWert("v_ev_ort"),size:S*.036,weight:800,gap:S*.03},...tx.map(z=>({t:z,size:S*.034,weight:700,color:fa2}))],r.top,r.bot,fa,k);},
-  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.12*k;txt(c,vWert("v_ev_titel").toUpperCase(),W/2,t+kh/2,{size:S*.06*k,weight:900,align:"center",baseline:"middle",maxW:W*.82});
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.12*k;txt(c,vWert("v_ev_titel").toUpperCase(),W/2,t+kh/2,{size:S*.06*k,weight:900,align:"center",baseline:"middle",maxW:W*.82,color:VR.text});
     const tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.03*k,600,3),th=tx.length?S*.045*k*tx.length+S*.03:0;
     vBalken(c,W,H,[{label:vt("datumL"),wert:vWert("v_ev_datum")},{label:vt("ortL"),wert:vWert("v_ev_ort")}],t+kh+S*.02,b-th);
-    if(tx.length)vStapel(c,W,tx.map(z=>({t:z,size:S*.03,weight:600,color:GRAU_HELL})),b-th,b,GRAU_HELL,k);}}};
+    if(tx.length)vStapel(c,W,tx.map(z=>({t:z,size:S*.03,weight:600,color:VR.text2})),b-th,b,VR.text2,k);}}};
 function vZeichneNeu(c,W,H){const d=VNEU[state.vorlage],L=state.layout,m=masse(W,H),S=m.S,k=vFak(W,H),story=H/W>1.4;
   if(L==="B"){const r=vGrundB(c,W,H),fa=r.fa,fa2=r.fa2;d.B(c,W,H,r,fa,fa2,k);vBadge(c,W,H,true);return;}
-  frame(c,W,H);eyebrow(c,W,H,vt(d.titel),d.sub());
+  vRahmen(c,W,H,vt(d.titel),d.sub());
   if(L==="A"){const a=d.anteil||[.42,.5],bh=(m.bot-m.top)*(story?a[1]:a[0]),t2=m.top+bh+S*.03;vBild(c,m.x,m.top,m.w,bh,d.bild);d.A(c,W,H,t2,m.bot,k);vBadge(c,W,H);return;}
   d.C(c,W,H,m.top,m.bot,k);vBadge(c,W,H);}
 function renderVorlage(){drawAll((c,W,H)=>vZeichne(c,W,H));
