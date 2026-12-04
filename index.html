@@ -402,11 +402,11 @@ function drawSponsors(c,W,H){const m=masse(W,H),S=m.S,x=m.x,y=m.sY,w=m.w,h=m.sH,
   if(ok){const ar=img.naturalWidth/img.naturalHeight,kh=h-2*pad;let ih=kh-2*pad*.35,iw=ih*ar;const mx=w*.24;if(iw>mx){iw=mx;ih=iw/ar;}
     const kw=iw+2*pad*.35,kx=x+pad;c.fillStyle="#fff";rr(c,kx,y+pad,kw,kh,S*.012);c.fill();
     c.drawImage(img,Math.round(kx+(kw-iw)/2),Math.round(y+pad+(kh-ih)/2),Math.round(iw),Math.round(ih));tX=kx+kw+w*.035;}
-  const mw=x+w-tX-w*.035,roh=splitLines(s.banner_text);
+  const mw=x+w-tX-w*.035,roh=splitLines(s.banner_text).length?splitLines(s.banner_text):splitLines(s.partner_name);   /* ohne Bannertext: Sponsorname */
   /* Eigene Zeilenumbrüche im Text bleiben (höchstens zwei Zeilen), sonst wird nach Breite umgebrochen */
   let zeilen;
   if(roh.length>1)zeilen=[einpassen(c,roh[0],mw,klein*1.08,900,.93).text,einpassen(c,roh[1],mw,klein,600,1).text];
-  else if(breite(c,roh[0]||"",gross,900)<=mw)zeilen=[roh[0]||"ONLANG"];
+  else if(breite(c,roh[0]||"",gross,900)<=mw)zeilen=[roh[0]||s.partner_name||"ONLANG"];
   else zeilen=zweiZeilen(c,roh[0],mw,klein,800);
   const links=ok?"left":"center",px=ok?tX:W/2;
   if(zeilen.length===1)txt(c,zeilen[0],px,y+h/2,{size:gross,weight:900,align:links,baseline:"middle",color:hell,maxW:mw});
