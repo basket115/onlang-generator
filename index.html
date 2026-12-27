@@ -41,7 +41,7 @@
   textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:#fff;border-radius:9px;padding:9px 10px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;line-height:1.5}
   textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
   /* Neue Vorlagen (23.11.2026): nur Post 1:1 und Story 9:16; Datenquelle gilt dort nicht */
-  body.vorlage-aktiv .c-post45,body.vorlage-aktiv .c-banner,body.vorlage-aktiv #srcSeg,body.vorlage-aktiv #srcLbl{display:none}
+  body.vorlage-aktiv .c-banner,body.vorlage-aktiv #srcSeg,body.vorlage-aktiv #srcLbl{display:none}
   .vtrenner{border-top:1px solid var(--line);margin:16px 0 2px}
   #vorlageSeg{display:grid;grid-template-columns:repeat(3,1fr)}
   .vneu{display:inline-block;font-size:10px;letter-spacing:.08em;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:#C9D1DB;vertical-align:middle}
@@ -610,10 +610,24 @@ const POST45_INNEN_H=1110,POST45_ZOOM=1.06;
 function innenMass(k,W,H){return k==="post45"?{W,H:POST45_INNEN_H}:{W,H};}
 function zeichneFormat(k,c,W,H,seite){
   if(k!=="post45"){grafik.zeichne(c,W,H,seite);return;}
-  const S=W;c.fillStyle="#0B0E13";c.fillRect(0,0,W,H);c.fillStyle="#10151C";rr(c,W*.045,S*.045,W*.91,H-S*.09,S*.03);c.fill();
-  c.save();c.fillStyle=akzent();c.beginPath();c.moveTo(W,0);c.lineTo(W,S*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();
-  const i=innenMass(k,W,H);c.save();c.translate(W/2,H/2);c.scale(POST45_ZOOM,POST45_ZOOM);c.translate(-i.W/2,-i.H/2);RAHMEN_FERTIG=true;
+  const S=W,i=innenMass(k,W,H);
+  if(state.vorlage)vHintergrund45(c,W,H,i);
+  else{c.fillStyle="#0B0E13";c.fillRect(0,0,W,H);c.fillStyle="#10151C";rr(c,W*.045,S*.045,W*.91,H-S*.09,S*.03);c.fill();
+    c.save();c.fillStyle=akzent();c.beginPath();c.moveTo(W,0);c.lineTo(W,S*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();}
+  c.save();c.translate(W/2,H/2);c.scale(POST45_ZOOM,POST45_ZOOM);c.translate(-i.W/2,-i.H/2);RAHMEN_FERTIG=true;
   try{grafik.zeichne(c,i.W,i.H,seite);}finally{RAHMEN_FERTIG=false;c.restore();}
+}
+/* Neue Vorlagen im 4:5: Hintergrund über die ganze Höhe (Vereinsfarbe, heller oder dunkler Rahmen) */
+function vHintergrund45(c,W,H,i){
+  const S=W,m=masse(i.W,i.H),aussen=y=>H/2+(y-i.H/2)*POST45_ZOOM; /* y aus dem inneren Bild */
+  VR=vRahmenFarben();
+  if(state.layout==="B"){const f=vFarbenB(),g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,f.von);g.addColorStop(1,f.bis);c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.save();c.globalAlpha=.08;c.fillStyle="#000";c.beginPath();c.moveTo(0,H*.62);c.lineTo(W,H*.38);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();c.restore();
+    const su=aussen(m.sLabelY-m.S*.05);c.fillStyle="#0B0E13";c.fillRect(0,su,W,H-su);return;}
+  const hell=VR.hell,unten=H-S*.045;
+  c.fillStyle=hell?V_HELL_GRUND:"#0B0E13";c.fillRect(0,0,W,H);c.fillStyle=hell?V_HELL_KARTE:"#10151C";rr(c,W*.045,S*.045,W*.91,H-S*.09,S*.03);c.fill();
+  c.save();c.fillStyle=hell?VR.akzFill:akzent();c.beginPath();c.moveTo(W,0);c.lineTo(W,S*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();
+  if(hell){const su=aussen(m.sLabelY-m.S*.04);c.save();rr(c,W*.045,S*.045,W*.91,H-S*.09,S*.03);c.clip();c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,unten-su);c.restore();}
 }
 let state={type:null,weekIdx:0,teamIdx:0,gameIdx:0,seite:0};
 let weeksMem=[],gamesMem=[],teamsMem=[],weekFrisch=true;
@@ -737,7 +751,7 @@ refresh.addEventListener("click",()=>{for(const k in cache)delete cache[k];rende
 Object.values(CV).forEach(cv=>cv.addEventListener("click",()=>{let u;try{u=cv.toDataURL("image/png");}catch(e){alert(T.exportBlockiert);return;}const w=window.open();if(w)w.document.write('<img src="'+u+'" style="max-width:100%">');}));
 /* Herunterladen: je Format alle Grafiken (bei mehreren mit "_1von2", "_2von2" im Namen) */
 download.addEventListener("click",()=>{const nm={post45:"post_4x5",post:"post_1x1",story:"story_9x16",banner:"banner_16x9"};const tag=state.vorlage?state.vorlage+"_layout"+state.layout:(state.type||"start");let nr=0;
-  try{for(const k in CV){if(state.vorlage&&!VORLAGE_FORMATE.includes(k))continue; /* neue Vorlagen: nur Post 1:1 + Story */
+  try{for(const k in CV){if(state.vorlage&&!VORLAGE_FORMATE.includes(k))continue; /* neue Vorlagen: ohne Banner */
     const n=seitenVon(k);for(let p=0;p<n;p++){
     const cv=document.createElement("canvas");cv.width=CV[k].width;cv.height=CV[k].height;zeichneFormat(k,cv.getContext("2d"),cv.width,cv.height,p);
     const name=`${dateiName()}_${tag}_${nm[k]}${n>1?`_${p+1}von${n}`:""}.png`;
@@ -747,10 +761,10 @@ sponsor.addEventListener("change",()=>{sponsorIdx=+sponsor.value||0;render();});
 
 /* ===== Neue Vorlagen (23.11.2026): Spielankündigung, Tabellenstand, Mitgliederwerbung =====
    Eigene Eingaben (keine Spiele aus Supabase), je 3 Layouts: A Bild oben + Text darunter,
-   B Text zentriert auf Vereinsfarbe, C Daten als Liste/Balken. Nur Post 1:1 und Story 9:16.
+   B Text zentriert auf Vereinsfarbe, C Daten als Liste/Balken. Post 4:5, 1:1 und Story 9:16.
    Vereinsdesign (Logo, Akzentfarbe, Sponsor) wie bisher aus ?kunde=. Die bisherigen
    Grafik-Typen und ihre Zeichenfunktionen bleiben unverändert. */
-const VORLAGE_FORMATE=["post","story"];
+const VORLAGE_FORMATE=["post45","post","story"];
 state.vorlage=null;state.layout="A";
 const VT={
  de:{vorlageLbl:"Vorlage",neu:"NEU",vSpiel:"Spielankündigung",vTabelle:"Tabellenstand",vWerbung:"Mitgliederwerbung",
@@ -759,7 +773,7 @@ const VT={
   alter:"Altersgruppe",zeitraum:"Zeitraum",kontakt:"Kontakt",bild:"Bild-Adresse (optional, nur Layout A)",
   bildHint:"Ohne Bild: Vereinslogo auf Vereinsfarbe. Nur Bilder verwenden, an denen Sie die Rechte haben.",
   beispielHint:"Die Felder enthalten Beispieldaten. Solange ein Beispielwert drinsteht, trägt die Grafik den Hinweis „Beispieldaten“.",
-  info:"Neue Vorlage · Post 1:1 und Story 9:16",
+  info:"Neue Vorlage · Post 4:5, Post 1:1 und Story 9:16",
   spielTitel:"Nächstes Spiel",vs:"vs.",tabTitel:"Tabellenstand",werbTitel:"Mitglieder gesucht",machMit:"Mach mit!",
   wer:"Für",wann:"Wann",kontaktL:"Kontakt",datumL:"Datum",anpfiff:"Anpfiff",gegnerL:"Gegner",halleL:"Halle",pkt:"Pkt.",
   beispiel:"Beispieldaten",keineZeilen:"Noch keine Zeilen – je Zeile: Platz; Name; Punkte"},
@@ -769,7 +783,7 @@ const VT={
   alter:"Korosztály",zeitraum:"Időszak",kontakt:"Kapcsolat",bild:"Kép címe (nem kötelező, csak A elrendezés)",
   bildHint:"Kép nélkül: egyesületi logó az egyesület színén. Csak olyan képet használjon, amelyhez joga van.",
   beispielHint:"A mezők mintaadatokat tartalmaznak. Amíg egy mintaérték benne van, a grafikán „Mintaadatok” felirat látszik.",
-  info:"Új sablon · poszt 1:1 és story 9:16",
+  info:"Új sablon · poszt 4:5, poszt 1:1 és story 9:16",
   spielTitel:"Következő mérkőzés",vs:"–",tabTitel:"Tabella",werbTitel:"Új tagokat keresünk",machMit:"Csatlakozzon!",
   wer:"Kinek",wann:"Mikor",kontaktL:"Kapcsolat",datumL:"Dátum",anpfiff:"Kezdés",gegnerL:"Ellenfél",halleL:"Csarnok",pkt:"pont",
   beispiel:"Mintaadatok",keineZeilen:"Még nincs sor – soronként: Helyezés; Név; Pont"},
@@ -779,7 +793,7 @@ const VT={
   alter:"Age group",zeitraum:"Period",kontakt:"Contact",bild:"Image address (optional, layout A only)",
   bildHint:"Without an image: club logo on club colour. Only use images you have the rights to.",
   beispielHint:"The fields contain sample data. As long as a sample value is in, the graphic shows “Sample data”.",
-  info:"New template · post 1:1 and story 9:16",
+  info:"New template · post 4:5, post 1:1 and story 9:16",
   spielTitel:"Next game",vs:"vs.",tabTitel:"Standings",werbTitel:"New members wanted",machMit:"Join us!",
   wer:"For",wann:"When",kontaktL:"Contact",datumL:"Date",anpfiff:"Tip-off",gegnerL:"Opponent",halleL:"Venue",pkt:"pts",
   beispiel:"Sample data",keineZeilen:"No rows yet – one per line: rank; name; points"}};
@@ -912,11 +926,13 @@ let VR=null;
 /* Rahmen + Kopfzeile für Layout A/C: dunkel = bisherige frame()/eyebrow(), hell = eigene Fassung */
 function vRahmen(c,W,H,titel,sub){if(!VR.hell){frame(c,W,H);eyebrow(c,W,H,titel,sub);return;}
   const m=masse(W,H),S=m.S,f=VR.akzFill;sub=datumPunkt(sub);
+  if(!RAHMEN_FERTIG){ /* Post 4:5: Hintergrund steht schon */
   c.fillStyle=V_HELL_GRUND;c.fillRect(0,0,W,H);c.fillStyle=V_HELL_KARTE;rr(c,W*.045,H*.045,W*.91,H*.91,S*.03);c.fill();
   c.save();c.fillStyle=f;c.beginPath();c.moveTo(W,0);c.lineTo(W,H*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();
   /* Sponsor-Bereich bleibt dunkel (der Sponsorkasten ist für dunklen Grund gebaut) */
   const su=m.sLabelY-S*.04,ende=H*.955;c.save();rr(c,W*.045,su,W*.91,ende-su,S*.03);c.clip();c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,ende-su);c.restore();
-  c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,S*.03);drawSponsors(c,W,H);
+  c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,S*.03);}
+  drawSponsors(c,W,H);
   const b=headerBrand(c,W,H),tx=b.tx+S*.028,mw=W*.8-tx;c.fillStyle=f;rr(c,b.tx,b.cy-S*.03,S*.011,S*.06,3);c.fill();
   txt(c,titel,tx,b.cy-S*.006,{size:S*.032,weight:900,spacing:2,upper:true,maxW:mw,color:VR.text});
   txt(c,einpassen(c,sub||"",mw,S*.021,600,.8).text,tx,b.cy+S*.03,{size:S*.021,weight:600,color:VR.text3,maxW:mw});}
@@ -972,9 +988,11 @@ function vTabBalken(c,W,H,rows,top,bot,einheit){const m=masse(W,H),S=m.S,k=vFak(
     if(pk)txt(c,pk,bx+bw-S*.03,y+h/2,{size:S*.032*k,weight:800,align:"right",baseline:"middle",color:eigen&&anteil>=.999?schrift:(VR.hell?VR.balkenText:"#fff")});c.restore();
     y+=h+gap;}}
 /* Layout B: Vereinsfarbe als großer Hintergrund, Logo oben mittig, Sponsor unten auf dunklem Streifen */
-function vGrundB(c,W,H){const m=masse(W,H),S=m.S,g=c.createLinearGradient(0,0,W,H);VB=vFarbenB();g.addColorStop(0,VB.von);g.addColorStop(1,VB.bis);c.fillStyle=g;c.fillRect(0,0,W,H);
+function vGrundB(c,W,H){const m=masse(W,H),S=m.S,g=c.createLinearGradient(0,0,W,H);VB=vFarbenB();const su=m.sLabelY-S*.05;
+  if(!RAHMEN_FERTIG){g.addColorStop(0,VB.von);g.addColorStop(1,VB.bis);c.fillStyle=g;c.fillRect(0,0,W,H);
   c.save();c.globalAlpha=.08;c.fillStyle="#000";c.beginPath();c.moveTo(0,H*.62);c.lineTo(W,H*.38);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();c.restore();
-  const su=m.sLabelY-S*.05;c.fillStyle="#0B0E13";c.fillRect(0,su,W,H-su);drawSponsors(c,W,H);
+  c.fillStyle="#0B0E13";c.fillRect(0,su,W,H-su);}
+  drawSponsors(c,W,H);
   const lg=m.kopfH*1.25*vFak(W,H);vLogoKachel(c,W/2,m.kopfY+lg/2,lg);return {top:m.kopfY+lg+S*.04,bot:su-S*.04,fa:VB.fa,fa2:VB.fa2,hl:VB.hl};}
 function vZeichne(c,W,H){VR=vRahmenFarben();if(VNEU[state.vorlage]){vZeichneNeu(c,W,H);return;}
   const v=state.vorlage,L=state.layout,m=masse(W,H),S=m.S,story=H/W>1.4,k=vFak(W,H);
