@@ -810,8 +810,14 @@ const VT2={
   stGrafik:"Matchday",tmGrafik:"Our team",ehGrafik:"Final score",ehTop:"Top scorers",trGrafik:"Training",gwGrafik:"Congratulations",evGrafik:"Event",
   tagL:"When",zeitL:"Time",ortL:"Place",nameL:"Name",positionL:"Position",teamL:"Team",anlassL:"Occasion",infoL:"Info",keineSpiele:"No games yet – one per line: day; time; team; opponent"}};
 for(const l in VT2)Object.assign(VT[l],VT2[l]);
-function vt(k){const a=VT[SPRACHE]||VT.de;return a[k]!=null?a[k]:VT.de[k];}
-function vTexteAnwenden(){document.querySelectorAll("[data-vt]").forEach(e=>{e.textContent=vt(e.dataset.vt);});}
+/* Fußball: Highlights sind Tore, sonst Punkte (27.12.2026). Die Tabelle zählt auch im Fußball Punkte. */
+const VT_FUSSBALL={
+ de:{ehZeilen:"Highlights (je Zeile: Name; Tore)",ehTop:"Torschützen",anpfiff:"Anpfiff"},
+ hu:{ehZeilen:"Kiemelések (soronként: Név; Gól)",ehTop:"Góllövők"},
+ en:{ehZeilen:"Highlights (one per line: name; goals)",ehTop:"Scorers",anpfiff:"Kick-off"}};
+const VT_PUNKTE={de:{ehZeilen:"Highlights (je Zeile: Name; Punkte)"},hu:{ehZeilen:"Kiemelések (soronként: Név; Pont)"},en:{ehZeilen:"Highlights (one per line: name; points)"}};
+function vt(k){const s=VT[SPRACHE]?SPRACHE:"de",art=(FUSSBALL?VT_FUSSBALL:VT_PUNKTE)[s];if(art[k]!=null)return art[k];return VT[s][k]!=null?VT[s][k]:VT.de[k];}
+function vTexteAnwenden(){vBeispieleSetzen();document.querySelectorAll("[data-vt]").forEach(e=>{e.textContent=vt(e.dataset.vt);});}
 const VFELDER={spiel:["v_datum","v_uhrzeit","v_gegner","v_halle"],tabelle5:["v_liga","v_top5"],werbung:["v_alter","v_zeitraum","v_kontakt"]};
 /* Beispieldaten: nur erfundene Namen, keine echten Vereine */
 const VBEISPIEL={v_datum:"Samstag, 29.11.",v_uhrzeit:"18:00 Uhr",v_gegner:"TV Beispielstadt",v_halle:"Sporthalle Musterstadt",
@@ -825,6 +831,34 @@ Object.assign(VBEISPIEL,{v_st_titel:"Spieltag 29./30.11.",v_st_zeilen:"Sa; 11:00
   v_tr_gruppe:"U14",v_tr_tag:"Dienstag und Donnerstag",v_tr_zeit:"17:00–18:30 Uhr",v_tr_ort:"Sporthalle Musterstadt",
   v_gw_titel:"Herzlichen Glückwunsch",v_gw_name:"unserer U14",v_gw_anlass:"zur Meisterschaft in der Kreisliga",
   v_ev_titel:"Sommerturnier",v_ev_datum:"Samstag, 12.06.",v_ev_ort:"Sporthalle Musterstadt",v_ev_text:"Acht Teams, Grillstand und Kinderprogramm. Alle sind herzlich willkommen!"});
+/* Beispiele in Vereinssprache und Sportart (27.12.2026); deutsch = VBEISPIEL oben */
+const VBEISPIEL_DE=Object.assign({},VBEISPIEL);
+const VBEISPIEL_SPRACHE={
+ hu:{v_datum:"november 29., szombat",v_uhrzeit:"18:00",v_gegner:"Példaváros SE",v_halle:"Példavárosi Sportcsarnok",
+  v_liga:"Megyei bajnokság, férfiak",v_top5:"1; Példaváros SE; 16\n2; Mintafalva SC; 14\n3; Próbaháza KK; 12\n4; Tesztvár SE; 10\n5; Mintaliget DSE; 8",
+  v_alter:"8–12 éves gyerekeknek",v_zeitraum:"Próbaedzés december 2-tól",v_kontakt:"utanpotlas@pelda-egyesulet.example",
+  v_st_titel:"Játéknap, november 29–30.",v_st_zeilen:"Szo; 11:00; U12; Példaváros SE\nSzo; 15:00; U16; Mintafalva SC\nVas; 13:00; Nők; Próbaháza KK\nVas; 17:00; Férfiak; Tesztvár SE",
+  v_tm_name:"Minta Alex",v_tm_position:"Irányító · 7",v_tm_team:"Férfi 1",
+  v_eh_ergebnis:"78:65",v_eh_gegner:"Példaváros SE",v_eh_zeilen:"Minta A.; 24 pont\nPélda K.; 18 pont\nPróba S.; 12 pont",
+  v_tr_gruppe:"U14",v_tr_tag:"Kedd és csütörtök",v_tr_zeit:"17:00–18:30",v_tr_ort:"Példavárosi Sportcsarnok",
+  v_gw_titel:"Gratulálunk",v_gw_name:"U14-es csapatunknak",v_gw_anlass:"a megyei bajnoki címhez",
+  v_ev_titel:"Nyári torna",v_ev_datum:"június 12., szombat",v_ev_ort:"Példavárosi Sportcsarnok",v_ev_text:"Nyolc csapat, grill és gyerekprogramok. Mindenkit szeretettel várunk!"},
+ en:{v_datum:"Saturday, 29 Nov",v_uhrzeit:"6:00 pm",v_gegner:"Example Town SC",v_halle:"Example Town Sports Hall",
+  v_liga:"County League Men",v_top5:"1; Example Town SC; 16\n2; Sample Village SC; 14\n3; Demo City BC; 12\n4; Testfield AC; 10\n5; Mockford SC; 8",
+  v_alter:"Children aged 8 to 12",v_zeitraum:"Trial sessions from 2 December",v_kontakt:"youth@sample-club.example",
+  v_st_titel:"Matchday 29/30 Nov",v_st_zeilen:"Sat; 11:00; U12; Example Town SC\nSat; 15:00; U16; Sample Village SC\nSun; 13:00; Women; Demo City BC\nSun; 17:00; Men; Testfield AC",
+  v_tm_name:"Alex Sample",v_tm_position:"Guard · No. 7",v_tm_team:"Men 1",
+  v_eh_ergebnis:"78:65",v_eh_gegner:"Example Town SC",v_eh_zeilen:"A. Sample; 24 pts\nK. Example; 18 pts\nS. Demo; 12 pts",
+  v_tr_gruppe:"U14",v_tr_tag:"Tuesday and Thursday",v_tr_zeit:"5:00–6:30 pm",v_tr_ort:"Example Town Sports Hall",
+  v_gw_titel:"Congratulations",v_gw_name:"to our U14",v_gw_anlass:"on winning the county league",
+  v_ev_titel:"Summer tournament",v_ev_datum:"Saturday, 12 June",v_ev_ort:"Example Town Sports Hall",v_ev_text:"Eight teams, barbecue and activities for children. Everyone is welcome!"}};
+const VBEISPIEL_FUSSBALL={
+ de:{v_tm_position:"Sturm · Nr. 9",v_eh_ergebnis:"3:1",v_eh_zeilen:"A. Beispiel; 2 Tore\nK. Muster; 1 Tor"},
+ hu:{v_tm_position:"Csatár · 9",v_eh_ergebnis:"3:1",v_eh_zeilen:"Minta A.; 2 gól\nPélda K.; 1 gól"},
+ en:{v_tm_position:"Forward · No. 9",v_eh_ergebnis:"3:1",v_eh_zeilen:"A. Sample; 2 goals\nK. Example; 1 goal"}};
+/* Ersetzt nur Felder, in denen noch das bisherige Beispiel steht (Eingaben bleiben) */
+function vBeispieleSetzen(){const neu=Object.assign({},VBEISPIEL_DE,VBEISPIEL_SPRACHE[SPRACHE]||{},FUSSBALL?VBEISPIEL_FUSSBALL[SPRACHE]||{}:{});
+  for(const id in neu){const feld=document.getElementById(id);if(feld.value.trim()===VBEISPIEL[id].trim())feld.value=neu[id];VBEISPIEL[id]=neu[id];}}
 for(const id in VBEISPIEL)document.getElementById(id).value=VBEISPIEL[id];
 /* Story 9:16: Inhalt um 30 % größer, damit die hohe Fläche gefüllt ist (Post bleibt 1:1 wie gezeichnet) */
 function vFak(W,H){return H/W>1.4?1.3:1;}
