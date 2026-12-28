@@ -40,6 +40,11 @@
   .previews .tip{width:100%;font-size:12px;color:var(--muted);margin:-4px 0 0}
   textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:#fff;border-radius:9px;padding:9px 10px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;line-height:1.5}
   textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
+  /* Neue Vorlagen (23.11.2026): nur Post 1:1 und Story 9:16; Datenquelle gilt dort nicht */
+  body.vorlage-aktiv .c-banner,body.vorlage-aktiv #srcSeg,body.vorlage-aktiv #srcLbl{display:none}
+  .vtrenner{border-top:1px solid var(--line);margin:16px 0 2px}
+  #vorlageSeg{display:grid;grid-template-columns:repeat(3,1fr)}
+  .vneu{display:inline-block;font-size:10px;letter-spacing:.08em;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:#C9D1DB;vertical-align:middle}
 </style></head>
 <body>
   <div class="top">
@@ -50,7 +55,7 @@
   <div class="layout">
     <div class="panel">
       <h2 data-t="einstellungen">Einstellungen</h2>
-      <label data-t="datenquelle">Datenquelle</label>
+      <label id="srcLbl" data-t="datenquelle">Datenquelle</label>
       <div class="seg" id="srcSeg">
         <button data-src="auto" class="active" data-t="automatik">Automatik (Supabase)</button>
         <button data-src="manuell" data-t="manuell">Manuell</button>
@@ -61,6 +66,78 @@
         <button data-type="ergebnisse" data-t="typErgebnisse">Ergebnisse</button>
         <button data-type="termine" data-t="typTermine">Termine</button>
         <button data-type="tabelle" data-t="typTabelle">Tabelle</button>
+      </div>
+      <!-- Neue Vorlagen (23.11.2026): eigene Eingaben, je 3 Layouts, nur Post 1:1 und Story 9:16 -->
+      <div class="vtrenner"></div>
+      <label><span data-vt="vorlageLbl">Vorlage</span><span class="vneu" data-vt="neu">NEU</span></label>
+      <div class="seg" id="vorlageSeg">
+        <button data-vorlage="spiel" data-vt="vSpiel">Spielankündigung</button>
+        <button data-vorlage="tabelle5" data-vt="vTabelle">Tabellenstand</button>
+        <button data-vorlage="werbung" data-vt="vWerbung">Mitgliederwerbung</button>
+        <button data-vorlage="spieltag" data-vt="vSpieltag">Spieltag</button>
+        <button data-vorlage="team" data-vt="vTeam">Teamvorstellung</button>
+        <button data-vorlage="ergebnisHL" data-vt="vErgebnisHL">Ergebnis+</button>
+        <button data-vorlage="training" data-vt="vTraining">Training</button>
+        <button data-vorlage="glueckwunsch" data-vt="vGlueckwunsch">Glückwunsch</button>
+        <button data-vorlage="event" data-vt="vEvent">Turnier/Event</button>
+      </div>
+      <div id="vorlageWrap" hidden>
+        <label data-vt="layoutLbl">Layout</label>
+        <div class="seg" id="layoutSeg">
+          <button data-layout="A" class="active" data-vt="layoutA">A · Bild oben</button>
+          <button data-layout="B" data-vt="layoutB">B · Vereinsfarbe</button>
+          <button data-layout="C" data-vt="layoutC">C · Daten</button>
+        </div>
+        <div id="vf_spiel" hidden>
+          <div class="row2"><div><label for="v_datum" data-vt="datum">Datum</label><input id="v_datum" type="text"></div>
+          <div><label for="v_uhrzeit" data-vt="uhrzeit">Uhrzeit</label><input id="v_uhrzeit" type="text"></div></div>
+          <label for="v_gegner" data-vt="gegner">Gegner</label><input id="v_gegner" type="text">
+          <label for="v_halle" data-vt="halle">Halle</label><input id="v_halle" type="text">
+        </div>
+        <div id="vf_tabelle5" hidden>
+          <label for="v_liga" data-vt="liga">Liga</label><input id="v_liga" type="text">
+          <label for="v_top5" data-vt="top5">Top 5 (Platz; Name; Punkte)</label><textarea id="v_top5" rows="5"></textarea>
+        </div>
+        <div id="vf_werbung" hidden>
+          <label for="v_alter" data-vt="alter">Altersgruppe</label><input id="v_alter" type="text">
+          <label for="v_zeitraum" data-vt="zeitraum">Zeitraum</label><input id="v_zeitraum" type="text">
+          <label for="v_kontakt" data-vt="kontakt">Kontakt</label><input id="v_kontakt" type="text">
+        </div>
+        <div id="vf_spieltag" hidden>
+          <label for="v_st_titel" data-vt="stTitel">Titel</label><input id="v_st_titel" type="text">
+          <label for="v_st_zeilen" data-vt="stZeilen">Spiele (je Zeile: Tag; Uhrzeit; Mannschaft; Gegner)</label><textarea id="v_st_zeilen" rows="6"></textarea>
+        </div>
+        <div id="vf_team" hidden>
+          <label for="v_tm_name" data-vt="tmName">Name</label><input id="v_tm_name" type="text">
+          <label for="v_tm_position" data-vt="tmPosition">Position</label><input id="v_tm_position" type="text">
+          <label for="v_tm_team" data-vt="tmTeam">Mannschaft</label><input id="v_tm_team" type="text">
+          <div class="hint" data-vt="tmFotoHint">Foto: Bild-Adresse unten.</div>
+        </div>
+        <div id="vf_ergebnisHL" hidden>
+          <div class="row2"><div><label for="v_eh_ergebnis" data-vt="ehErgebnis">Ergebnis (eigenes zuerst)</label><input id="v_eh_ergebnis" type="text"></div>
+          <div><label for="v_eh_gegner" data-vt="gegner">Gegner</label><input id="v_eh_gegner" type="text"></div></div>
+          <label for="v_eh_zeilen" data-vt="ehZeilen">Highlights (je Zeile: Name; Punkte oder Tore)</label><textarea id="v_eh_zeilen" rows="4"></textarea>
+        </div>
+        <div id="vf_training" hidden>
+          <label for="v_tr_gruppe" data-vt="trGruppe">Gruppe</label><input id="v_tr_gruppe" type="text">
+          <div class="row2"><div><label for="v_tr_tag" data-vt="trTag">Wochentag</label><input id="v_tr_tag" type="text"></div>
+          <div><label for="v_tr_zeit" data-vt="uhrzeit">Uhrzeit</label><input id="v_tr_zeit" type="text"></div></div>
+          <label for="v_tr_ort" data-vt="trOrt">Ort</label><input id="v_tr_ort" type="text">
+        </div>
+        <div id="vf_glueckwunsch" hidden>
+          <label for="v_gw_titel" data-vt="gwTitel">Überschrift</label><input id="v_gw_titel" type="text">
+          <label for="v_gw_name" data-vt="tmName">Name</label><input id="v_gw_name" type="text">
+          <label for="v_gw_anlass" data-vt="gwAnlass">Anlass</label><input id="v_gw_anlass" type="text">
+        </div>
+        <div id="vf_event" hidden>
+          <label for="v_ev_titel" data-vt="evTitel">Name des Events</label><input id="v_ev_titel" type="text">
+          <div class="row2"><div><label for="v_ev_datum" data-vt="datum">Datum</label><input id="v_ev_datum" type="text"></div>
+          <div><label for="v_ev_ort" data-vt="trOrt">Ort</label><input id="v_ev_ort" type="text"></div></div>
+          <label for="v_ev_text" data-vt="evText">Kurzer Text</label><textarea id="v_ev_text" rows="3"></textarea>
+        </div>
+        <div id="vf_bild"><label for="v_bild" data-vt="bild">Bild-Adresse (optional, Layout A)</label><input id="v_bild" type="url" placeholder="https://…">
+          <div class="hint" data-vt="bildHint">Ohne Bild: Vereinslogo auf Vereinsfarbe.</div></div>
+        <div class="hint" data-vt="beispielHint">Die Felder enthalten Beispieldaten.</div>
       </div>
       <div id="gameWrap" hidden><label for="game" data-t="spiel">Spiel</label><select id="game"></select></div>
       <div id="weekWrap" hidden><label for="week" data-t="spielwoche">Spielwoche</label><select id="week"></select>
@@ -156,21 +233,21 @@ const TEXTE={
   team:"CSAPAT",sp:"M",sn:"GY-V",pkt:"PT",uhr:"",datum:(j,m,t)=>j+"."+m+"."+t+".",
   sieg:"GYŐZELEM",niederlage:"VERESÉG",abzSieg:"GY",abzNiederlage:"V",platzBereich:(a,b)=>a+"–"+b+". hely",
   laedtVerein:"Egyesületi adatok betöltése …",
-  hinweis:"<b>Élő adatok a Supabase-ből.</b> A mérkőzések és a tabellák csak akkor töltődnek be, amikor az Eredmény / Eredmények / Mérkőzések / Tabella típusra váltasz – induláskor nem. Ha nincs kapcsolat, válts fent <b>Kézi</b> módra, és add meg az adatokat kézzel.",
+  hinweis:"<b>Élő adatok a Supabase-ből.</b> A mérkőzések és a tabellák csak akkor töltődnek be, amikor az Eredmény / Eredmények / Mérkőzések / Tabella típusra vált – induláskor nem. Ha nincs kapcsolat, váltson fent <b>Kézi</b> módra, és adja meg az adatokat kézzel.",
   einstellungen:"Beállítások",datenquelle:"Adatforrás",automatik:"Automatikus (Supabase)",manuell:"Kézi",grafikTyp:"Grafika típusa",
   typErgebnis:"Eredmény",typErgebnisse:"Eredmények",typTermine:"Mérkőzések",typTabelle:"Tabella",
   spiel:"Mérkőzés",spielwoche:"Játékhét",wocheHinweis:"A hét összes csapata egy lapon.",mannschaft:"Csapat",
   seite:"Oldal",seiteHinweis:"Túl sok bejegyzés egy grafikához – több grafikára kerülnek.",sponsor:"Támogató",
   heimteam:"Hazai csapat",gastteam:"Vendégcsapat",punkteHeim:"Hazai pontok",punkteGast:"Vendég pontok",toreHeim:"Hazai gólok",toreGast:"Vendég gólok",datumFeld:"Dátum / időpont",ort:"Helyszín",
-  infoStart:"Válassz grafikatípust az élő adatok betöltéséhez.",neuLaden:"Újratöltés",download:"Összes formátum letöltése",
+  infoStart:"Válasszon grafikatípust az élő adatok betöltéséhez.",neuLaden:"Újratöltés",download:"Összes formátum letöltése",
   tipp:"Tipp: az előnézetre kattintva a valódi felbontás (1080 px) új lapon nyílik meg.",
   keine:"– nincs –",keinSponsor:"– nincs aktív támogató –",
-  waehle:"Válassz: Eredmény, Eredmények, Mérkőzések vagy Tabella.",waehleSub:"Az élő adatok csak a kiválasztás után töltődnek be.",
+  waehle:"Válasszon: Eredmény, Eredmények, Mérkőzések vagy Tabella.",waehleSub:"Az élő adatok csak a kiválasztás után töltődnek be.",
   laedt:"Élő adatok betöltése …",keineTabelle:"Még nincs tabellaadat.",keineDaten:"Nincs adat.",
   keineSpiele:"Nincs mérkőzés ebben az időszakban.",keineErgebnisse:"Nincs eredmény ebben az időszakban.",
-  fehler:"Hiba",nichtErreichbar:"Az élő adatok nem érhetők el.",pruefe:"Ellenőrizd a kapcsolatot. Részletek a konzolban.",fehlerLaden:"Hiba a betöltéskor – nézd meg a konzolt.",
+  fehler:"Hiba",nichtErreichbar:"Az élő adatok nem érhetők el.",pruefe:"Ellenőrizze a kapcsolatot. Részletek a konzolban.",fehlerLaden:"Hiba a betöltéskor – nézze meg a konzolt.",
   keinVerein:"Nincs megadva egyesület.",vereinNichtGefunden:k=>"A(z) "+k+" egyesület nem található.",vereinNichtErreichbar:"Az egyesület adatai nem érhetők el.",
-  adresseHinweis:"A címet ?kunde=… paraméterrel hívd meg, pl. ?kunde=HU001",
+  adresseHinweis:"A címet ?kunde=… paraméterrel hívja meg, pl. ?kunde=HU001",
   wortTeams:"csapat",wortSpiele:"mérkőzés",wortWochen:"hét élőben",wortGrafiken:"grafika",
   exportBlockiert:"Az exportálás le van tiltva: az egyik logó olyan címen van, amely nem engedi a kép exportálását (pl. imgur).",
   downloadBlockiert:"A letöltés le van tiltva: az egyik logó nem engedi a kép exportálását.",
@@ -229,6 +306,7 @@ function texteAnwenden(){
   document.querySelectorAll("[data-t]").forEach(e=>{if(e.id==="ligainfo"&&state.type)return;if(e.dataset.t==="laedtVerein"&&VEREIN)return;const k=FUSSBALL&&T[TORE_STATT_PUNKTE[e.dataset.t]]?TORE_STATT_PUNKTE[e.dataset.t]:e.dataset.t;e.textContent=T[k];});
   document.querySelectorAll("[data-th]").forEach(e=>{e.innerHTML=T[e.dataset.th];});
   document.querySelectorAll("[data-tp]").forEach(e=>{e.placeholder=T[e.dataset.tp];});
+  vTexteAnwenden(); /* neue Vorlagen */
 }
 
 const LOGO=new Image(); LOGO.crossOrigin="anonymous"; LOGO.onload=()=>{logoAusschnitt=null;render();};
@@ -402,11 +480,11 @@ function drawSponsors(c,W,H){const m=masse(W,H),S=m.S,x=m.x,y=m.sY,w=m.w,h=m.sH,
   if(ok){const ar=img.naturalWidth/img.naturalHeight,kh=h-2*pad;let ih=kh-2*pad*.35,iw=ih*ar;const mx=w*.24;if(iw>mx){iw=mx;ih=iw/ar;}
     const kw=iw+2*pad*.35,kx=x+pad;c.fillStyle="#fff";rr(c,kx,y+pad,kw,kh,S*.012);c.fill();
     c.drawImage(img,Math.round(kx+(kw-iw)/2),Math.round(y+pad+(kh-ih)/2),Math.round(iw),Math.round(ih));tX=kx+kw+w*.035;}
-  const mw=x+w-tX-w*.035,roh=splitLines(s.banner_text);
+  const mw=x+w-tX-w*.035,roh=splitLines(s.banner_text).length?splitLines(s.banner_text):splitLines(s.partner_name);   /* ohne Bannertext: Sponsorname */
   /* Eigene Zeilenumbrüche im Text bleiben (höchstens zwei Zeilen), sonst wird nach Breite umgebrochen */
   let zeilen;
   if(roh.length>1)zeilen=[einpassen(c,roh[0],mw,klein*1.08,900,.93).text,einpassen(c,roh[1],mw,klein,600,1).text];
-  else if(breite(c,roh[0]||"",gross,900)<=mw)zeilen=[roh[0]||"ONLANG"];
+  else if(breite(c,roh[0]||"",gross,900)<=mw)zeilen=[roh[0]||s.partner_name||"ONLANG"];
   else zeilen=zweiZeilen(c,roh[0],mw,klein,800);
   const links=ok?"left":"center",px=ok?tX:W/2;
   if(zeilen.length===1)txt(c,zeilen[0],px,y+h/2,{size:gross,weight:900,align:links,baseline:"middle",color:hell,maxW:mw});
@@ -532,10 +610,24 @@ const POST45_INNEN_H=1110,POST45_ZOOM=1.06;
 function innenMass(k,W,H){return k==="post45"?{W,H:POST45_INNEN_H}:{W,H};}
 function zeichneFormat(k,c,W,H,seite){
   if(k!=="post45"){grafik.zeichne(c,W,H,seite);return;}
-  const S=W;c.fillStyle="#0B0E13";c.fillRect(0,0,W,H);c.fillStyle="#10151C";rr(c,W*.045,S*.045,W*.91,H-S*.09,S*.03);c.fill();
-  c.save();c.fillStyle=akzent();c.beginPath();c.moveTo(W,0);c.lineTo(W,S*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();
-  const i=innenMass(k,W,H);c.save();c.translate(W/2,H/2);c.scale(POST45_ZOOM,POST45_ZOOM);c.translate(-i.W/2,-i.H/2);RAHMEN_FERTIG=true;
+  const S=W,i=innenMass(k,W,H);
+  if(state.vorlage)vHintergrund45(c,W,H,i);
+  else{c.fillStyle="#0B0E13";c.fillRect(0,0,W,H);c.fillStyle="#10151C";rr(c,W*.045,S*.045,W*.91,H-S*.09,S*.03);c.fill();
+    c.save();c.fillStyle=akzent();c.beginPath();c.moveTo(W,0);c.lineTo(W,S*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();}
+  c.save();c.translate(W/2,H/2);c.scale(POST45_ZOOM,POST45_ZOOM);c.translate(-i.W/2,-i.H/2);RAHMEN_FERTIG=true;
   try{grafik.zeichne(c,i.W,i.H,seite);}finally{RAHMEN_FERTIG=false;c.restore();}
+}
+/* Neue Vorlagen im 4:5: Hintergrund über die ganze Höhe (Vereinsfarbe, heller oder dunkler Rahmen) */
+function vHintergrund45(c,W,H,i){
+  const S=W,m=masse(i.W,i.H),aussen=y=>H/2+(y-i.H/2)*POST45_ZOOM; /* y aus dem inneren Bild */
+  VR=vRahmenFarben();
+  if(state.layout==="B"){const f=vFarbenB(),g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,f.von);g.addColorStop(1,f.bis);c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.save();c.globalAlpha=.08;c.fillStyle="#000";c.beginPath();c.moveTo(0,H*.62);c.lineTo(W,H*.38);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();c.restore();
+    const su=aussen(m.sLabelY-m.S*.05);c.fillStyle="#0B0E13";c.fillRect(0,su,W,H-su);return;}
+  const hell=VR.hell,unten=H-S*.045;
+  c.fillStyle=hell?V_HELL_GRUND:"#0B0E13";c.fillRect(0,0,W,H);c.fillStyle=hell?V_HELL_KARTE:"#10151C";rr(c,W*.045,S*.045,W*.91,H-S*.09,S*.03);c.fill();
+  c.save();c.fillStyle=hell?VR.akzFill:akzent();c.beginPath();c.moveTo(W,0);c.lineTo(W,S*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();
+  if(hell){const su=aussen(m.sLabelY-m.S*.04);c.save();rr(c,W*.045,S*.045,W*.91,H-S*.09,S*.03);c.clip();c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,unten-su);c.restore();}
 }
 let state={type:null,weekIdx:0,teamIdx:0,gameIdx:0,seite:0};
 let weeksMem=[],gamesMem=[],teamsMem=[],weekFrisch=true;
@@ -598,6 +690,7 @@ function applyVisibility(){
 async function render(){
   if(startFehler){const meldung=startFehler(),sub=document.querySelector(".top .sub");if(sub)sub.textContent=meldung;drawAll((c,W,H)=>msgState(c,W,H,"ONLANG Social",meldung,T.adresseHinweis));info(esc(meldung));return;}
   if(!VEREIN){drawAll((c,W,H)=>msgState(c,W,H,"ONLANG Social",T.laedtVerein,""));return;}
+  if(state.vorlage){renderVorlage();return;} /* neue Vorlagen */
   if(source==="manuell"){renderManual();return;}
   const type=state.type;
   if(!type){drawAll((c,W,H)=>msgState(c,W,H,"ONLANG Social",T.waehle,T.waehleSub));return;}
@@ -642,7 +735,8 @@ async function render(){
     info(T.fehlerLaden);console.error(e);
   }
 }
-function setType(type){state.type=type;state.weekIdx=0;state.gameIdx=0;state.seite=0;weekFrisch=true;
+function setType(type){vorlageAus(); /* neue Vorlagen: zurück zu den bisherigen Grafik-Typen */
+  state.type=type;state.weekIdx=0;state.gameIdx=0;state.seite=0;weekFrisch=true;
   document.querySelectorAll("#typeSeg button").forEach(b=>b.classList.toggle("active",b.dataset.type===type));
   heim.value="";applyVisibility();render();}
 document.querySelectorAll("#typeSeg button").forEach(b=>b.addEventListener("click",()=>setType(b.dataset.type)));
@@ -656,13 +750,355 @@ page.addEventListener("change",()=>{state.seite=+page.value||0;zeichneAlle();});
 refresh.addEventListener("click",()=>{for(const k in cache)delete cache[k];render();});
 Object.values(CV).forEach(cv=>cv.addEventListener("click",()=>{let u;try{u=cv.toDataURL("image/png");}catch(e){alert(T.exportBlockiert);return;}const w=window.open();if(w)w.document.write('<img src="'+u+'" style="max-width:100%">');}));
 /* Herunterladen: je Format alle Grafiken (bei mehreren mit "_1von2", "_2von2" im Namen) */
-download.addEventListener("click",()=>{const nm={post45:"post_4x5",post:"post_1x1",story:"story_9x16",banner:"banner_16x9"};const tag=state.type||"start";let nr=0;
-  try{for(const k in CV){const n=seitenVon(k);for(let p=0;p<n;p++){
+download.addEventListener("click",()=>{const nm={post45:"post_4x5",post:"post_1x1",story:"story_9x16",banner:"banner_16x9"};const tag=state.vorlage?state.vorlage+"_layout"+state.layout:(state.type||"start");let nr=0;
+  try{for(const k in CV){if(state.vorlage&&!VORLAGE_FORMATE.includes(k))continue; /* neue Vorlagen: ohne Banner */
+    const n=seitenVon(k);for(let p=0;p<n;p++){
     const cv=document.createElement("canvas");cv.width=CV[k].width;cv.height=CV[k].height;zeichneFormat(k,cv.getContext("2d"),cv.width,cv.height,p);
     const name=`${dateiName()}_${tag}_${nm[k]}${n>1?`_${p+1}von${n}`:""}.png`;
     setTimeout(()=>{try{cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);},"image/png");}catch(e){alert(T.downloadBlockiert);}},nr++*350);
   }}}catch(e){alert(T.downloadBlockiert);}});
 sponsor.addEventListener("change",()=>{sponsorIdx=+sponsor.value||0;render();});
+
+/* ===== Neue Vorlagen (23.11.2026): Spielankündigung, Tabellenstand, Mitgliederwerbung =====
+   Eigene Eingaben (keine Spiele aus Supabase), je 3 Layouts: A Bild oben + Text darunter,
+   B Text zentriert auf Vereinsfarbe, C Daten als Liste/Balken. Post 4:5, 1:1 und Story 9:16.
+   Vereinsdesign (Logo, Akzentfarbe, Sponsor) wie bisher aus ?kunde=. Die bisherigen
+   Grafik-Typen und ihre Zeichenfunktionen bleiben unverändert. */
+const VORLAGE_FORMATE=["post45","post","story"];
+state.vorlage=null;state.layout="A";
+const VT={
+ de:{vorlageLbl:"Vorlage",neu:"NEU",vSpiel:"Spielankündigung",vTabelle:"Tabellenstand",vWerbung:"Mitgliederwerbung",
+  layoutLbl:"Layout",layoutA:"A · Bild oben",layoutB:"B · Vereinsfarbe",layoutC:"C · Daten",
+  datum:"Datum",uhrzeit:"Uhrzeit",gegner:"Gegner",halle:"Halle",liga:"Liga",top5:"Top 5 (Platz; Name; Punkte)",
+  alter:"Altersgruppe",zeitraum:"Zeitraum",kontakt:"Kontakt",bild:"Bild-Adresse (optional, nur Layout A)",
+  bildHint:"Ohne Bild: Vereinslogo auf Vereinsfarbe. Nur Bilder verwenden, an denen Sie die Rechte haben.",
+  beispielHint:"Die Felder enthalten Beispieldaten. Solange ein Beispielwert drinsteht, trägt die Grafik den Hinweis „Beispieldaten“.",
+  info:"Neue Vorlage · Post 4:5, Post 1:1 und Story 9:16",
+  spielTitel:"Nächstes Spiel",vs:"vs.",tabTitel:"Tabellenstand",werbTitel:"Mitglieder gesucht",machMit:"Mach mit!",
+  wer:"Für",wann:"Wann",kontaktL:"Kontakt",datumL:"Datum",anpfiff:"Anpfiff",gegnerL:"Gegner",halleL:"Halle",pkt:"Pkt.",
+  beispiel:"Beispieldaten",keineZeilen:"Noch keine Zeilen – je Zeile: Platz; Name; Punkte"},
+ hu:{vorlageLbl:"Sablon",neu:"ÚJ",vSpiel:"Beharangozó",vTabelle:"Tabella",vWerbung:"Toborzás",
+  layoutLbl:"Elrendezés",layoutA:"A · Kép felül",layoutB:"B · Egyesületi szín",layoutC:"C · Adatok",
+  datum:"Dátum",uhrzeit:"Időpont",gegner:"Ellenfél",halle:"Csarnok",liga:"Bajnokság",top5:"Első 5 (Helyezés; Név; Pont)",
+  alter:"Korosztály",zeitraum:"Időszak",kontakt:"Kapcsolat",bild:"Kép címe (nem kötelező, csak A elrendezés)",
+  bildHint:"Kép nélkül: egyesületi logó az egyesület színén. Csak olyan képet használjon, amelyhez joga van.",
+  beispielHint:"A mezők mintaadatokat tartalmaznak. Amíg egy mintaérték benne van, a grafikán „Mintaadatok” felirat látszik.",
+  info:"Új sablon · poszt 4:5, poszt 1:1 és story 9:16",
+  spielTitel:"Következő mérkőzés",vs:"–",tabTitel:"Tabella",werbTitel:"Új tagokat keresünk",machMit:"Csatlakozzon!",
+  wer:"Kinek",wann:"Mikor",kontaktL:"Kapcsolat",datumL:"Dátum",anpfiff:"Kezdés",gegnerL:"Ellenfél",halleL:"Csarnok",pkt:"pont",
+  beispiel:"Mintaadatok",keineZeilen:"Még nincs sor – soronként: Helyezés; Név; Pont"},
+ en:{vorlageLbl:"Template",neu:"NEW",vSpiel:"Game preview",vTabelle:"Standings",vWerbung:"Join us",
+  layoutLbl:"Layout",layoutA:"A · Image on top",layoutB:"B · Club colour",layoutC:"C · Data",
+  datum:"Date",uhrzeit:"Time",gegner:"Opponent",halle:"Venue",liga:"League",top5:"Top 5 (Rank; Name; Points)",
+  alter:"Age group",zeitraum:"Period",kontakt:"Contact",bild:"Image address (optional, layout A only)",
+  bildHint:"Without an image: club logo on club colour. Only use images you have the rights to.",
+  beispielHint:"The fields contain sample data. As long as a sample value is in, the graphic shows “Sample data”.",
+  info:"New template · post 4:5, post 1:1 and story 9:16",
+  spielTitel:"Next game",vs:"vs.",tabTitel:"Standings",werbTitel:"New members wanted",machMit:"Join us!",
+  wer:"For",wann:"When",kontaktL:"Contact",datumL:"Date",anpfiff:"Tip-off",gegnerL:"Opponent",halleL:"Venue",pkt:"pts",
+  beispiel:"Sample data",keineZeilen:"No rows yet – one per line: rank; name; points"}};
+/* Texte der sechs weiteren Vorlagen (24.11.2026) */
+const VT2={
+ de:{vSpieltag:"Spieltag",vTeam:"Teamvorstellung",vErgebnisHL:"Ergebnis+",vTraining:"Training",vGlueckwunsch:"Glückwunsch",vEvent:"Turnier/Event",
+  nSpieltag:"Spieltag-Übersicht",nTeam:"Teamvorstellung",nErgebnisHL:"Ergebnis mit Highlight",nTraining:"Training / Termin",nGlueckwunsch:"Glückwunsch / Dank",nEvent:"Turnier / Event",
+  stTitel:"Titel",stZeilen:"Spiele (je Zeile: Tag; Uhrzeit; Mannschaft; Gegner)",tmName:"Name",tmPosition:"Position",tmTeam:"Mannschaft",
+  tmFotoHint:"Foto: Bild-Adresse unten. Ohne Foto erscheint ein neutraler Platzhalter. Nur Fotos verwenden, für die eine Einwilligung vorliegt.",
+  ehErgebnis:"Ergebnis (eigenes zuerst)",ehZeilen:"Highlights (je Zeile: Name; Punkte oder Tore)",trGruppe:"Gruppe",trTag:"Wochentag",trOrt:"Ort",
+  gwTitel:"Überschrift",gwAnlass:"Anlass",evTitel:"Name des Events",evText:"Kurzer Text",
+  stGrafik:"Spieltag",tmGrafik:"Unser Team",ehGrafik:"Endstand",ehTop:"Top-Scorer",trGrafik:"Training",gwGrafik:"Glückwunsch",evGrafik:"Event",
+  tagL:"Wann",zeitL:"Uhrzeit",ortL:"Ort",nameL:"Name",positionL:"Position",teamL:"Team",anlassL:"Anlass",infoL:"Info",keineSpiele:"Noch keine Spiele – je Zeile: Tag; Uhrzeit; Mannschaft; Gegner"},
+ hu:{vSpieltag:"Játéknap",vTeam:"Bemutatkozás",vErgebnisHL:"Eredmény+",vTraining:"Edzés",vGlueckwunsch:"Gratuláció",vEvent:"Torna/Esemény",
+  nSpieltag:"Játéknap áttekintés",nTeam:"Csapatbemutató",nErgebnisHL:"Eredmény kiemeléssel",nTraining:"Edzés / Időpont",nGlueckwunsch:"Gratuláció / Köszönet",nEvent:"Torna / Esemény",
+  stTitel:"Cím",stZeilen:"Mérkőzések (soronként: Nap; Időpont; Csapat; Ellenfél)",tmName:"Név",tmPosition:"Poszt",tmTeam:"Csapat",
+  tmFotoHint:"Fotó: lent a kép címe. Fotó nélkül semleges helykitöltő jelenik meg. Csak olyan fotót használjon, amelyhez hozzájárulás van.",
+  ehErgebnis:"Eredmény (saját elöl)",ehZeilen:"Kiemelések (soronként: Név; Pont vagy gól)",trGruppe:"Csoport",trTag:"Nap",trOrt:"Helyszín",
+  gwTitel:"Cím",gwAnlass:"Alkalom",evTitel:"Esemény neve",evText:"Rövid szöveg",
+  stGrafik:"Játéknap",tmGrafik:"Csapatunk",ehGrafik:"Végeredmény",ehTop:"Legjobbak",trGrafik:"Edzés",gwGrafik:"Gratulálunk",evGrafik:"Esemény",
+  tagL:"Mikor",zeitL:"Időpont",ortL:"Helyszín",nameL:"Név",positionL:"Poszt",teamL:"Csapat",anlassL:"Alkalom",infoL:"Infó",keineSpiele:"Még nincs mérkőzés – soronként: Nap; Időpont; Csapat; Ellenfél"},
+ en:{vSpieltag:"Matchday",vTeam:"Player",vErgebnisHL:"Result+",vTraining:"Training",vGlueckwunsch:"Congrats",vEvent:"Event",
+  nSpieltag:"Matchday overview",nTeam:"Player spotlight",nErgebnisHL:"Result with highlights",nTraining:"Training / date",nGlueckwunsch:"Congrats / thanks",nEvent:"Tournament / event",
+  stTitel:"Title",stZeilen:"Games (one per line: day; time; team; opponent)",tmName:"Name",tmPosition:"Position",tmTeam:"Team",
+  tmFotoHint:"Photo: image address below. Without a photo a neutral placeholder is shown. Only use photos with consent.",
+  ehErgebnis:"Score (own first)",ehZeilen:"Highlights (one per line: name; points or goals)",trGruppe:"Group",trTag:"Weekday",trOrt:"Place",
+  gwTitel:"Headline",gwAnlass:"Occasion",evTitel:"Event name",evText:"Short text",
+  stGrafik:"Matchday",tmGrafik:"Our team",ehGrafik:"Final score",ehTop:"Top scorers",trGrafik:"Training",gwGrafik:"Congratulations",evGrafik:"Event",
+  tagL:"When",zeitL:"Time",ortL:"Place",nameL:"Name",positionL:"Position",teamL:"Team",anlassL:"Occasion",infoL:"Info",keineSpiele:"No games yet – one per line: day; time; team; opponent"}};
+for(const l in VT2)Object.assign(VT[l],VT2[l]);
+/* Fußball: Highlights sind Tore, sonst Punkte (27.12.2026). Die Tabelle zählt auch im Fußball Punkte. */
+const VT_FUSSBALL={
+ de:{ehZeilen:"Highlights (je Zeile: Name; Tore)",ehTop:"Torschützen",anpfiff:"Anpfiff"},
+ hu:{ehZeilen:"Kiemelések (soronként: Név; Gól)",ehTop:"Góllövők"},
+ en:{ehZeilen:"Highlights (one per line: name; goals)",ehTop:"Scorers",anpfiff:"Kick-off"}};
+const VT_PUNKTE={de:{ehZeilen:"Highlights (je Zeile: Name; Punkte)"},hu:{ehZeilen:"Kiemelések (soronként: Név; Pont)"},en:{ehZeilen:"Highlights (one per line: name; points)"}};
+function vt(k){const s=VT[SPRACHE]?SPRACHE:"de",art=(FUSSBALL?VT_FUSSBALL:VT_PUNKTE)[s];if(art[k]!=null)return art[k];return VT[s][k]!=null?VT[s][k]:VT.de[k];}
+function vTexteAnwenden(){vBeispieleSetzen();document.querySelectorAll("[data-vt]").forEach(e=>{e.textContent=vt(e.dataset.vt);});}
+const VFELDER={spiel:["v_datum","v_uhrzeit","v_gegner","v_halle"],tabelle5:["v_liga","v_top5"],werbung:["v_alter","v_zeitraum","v_kontakt"]};
+/* Beispieldaten: nur erfundene Namen, keine echten Vereine */
+const VBEISPIEL={v_datum:"Samstag, 29.11.",v_uhrzeit:"18:00 Uhr",v_gegner:"TV Beispielstadt",v_halle:"Sporthalle Musterstadt",
+ v_liga:"Kreisliga Herren",v_top5:"1; TV Beispielstadt; 16\n2; SC Musterdorf; 14\n3; BC Beispielhausen; 12\n4; TuS Probefeld; 10\n5; DJK Testheim; 8",
+ v_alter:"Kinder von 8 bis 12 Jahren",v_zeitraum:"Probetraining ab 2. Dezember",v_kontakt:"jugend@musterverein.example"};
+Object.assign(VFELDER,{spieltag:["v_st_titel","v_st_zeilen"],team:["v_tm_name","v_tm_position","v_tm_team"],ergebnisHL:["v_eh_ergebnis","v_eh_gegner","v_eh_zeilen"],
+  training:["v_tr_gruppe","v_tr_tag","v_tr_zeit","v_tr_ort"],glueckwunsch:["v_gw_titel","v_gw_name","v_gw_anlass"],event:["v_ev_titel","v_ev_datum","v_ev_ort","v_ev_text"]});
+Object.assign(VBEISPIEL,{v_st_titel:"Spieltag 29./30.11.",v_st_zeilen:"Sa; 11:00; U12; TV Beispielstadt\nSa; 15:00; U16; SC Musterdorf\nSo; 13:00; Damen; BC Beispielhausen\nSo; 17:00; Herren; TuS Probefeld",
+  v_tm_name:"Alex Beispiel",v_tm_position:"Aufbau · Nr. 7",v_tm_team:"Herren 1",
+  v_eh_ergebnis:"78:65",v_eh_gegner:"TV Beispielstadt",v_eh_zeilen:"A. Beispiel; 24 Pkt.\nK. Muster; 18 Pkt.\nS. Probe; 12 Pkt.",
+  v_tr_gruppe:"U14",v_tr_tag:"Dienstag und Donnerstag",v_tr_zeit:"17:00–18:30 Uhr",v_tr_ort:"Sporthalle Musterstadt",
+  v_gw_titel:"Herzlichen Glückwunsch",v_gw_name:"unserer U14",v_gw_anlass:"zur Meisterschaft in der Kreisliga",
+  v_ev_titel:"Sommerturnier",v_ev_datum:"Samstag, 12.06.",v_ev_ort:"Sporthalle Musterstadt",v_ev_text:"Acht Teams, Grillstand und Kinderprogramm. Alle sind herzlich willkommen!"});
+/* Beispiele in Vereinssprache und Sportart (27.12.2026); deutsch = VBEISPIEL oben */
+const VBEISPIEL_DE=Object.assign({},VBEISPIEL);
+const VBEISPIEL_SPRACHE={
+ hu:{v_datum:"november 29., szombat",v_uhrzeit:"18:00",v_gegner:"Példaváros SE",v_halle:"Példavárosi Sportcsarnok",
+  v_liga:"Megyei bajnokság, férfiak",v_top5:"1; Példaváros SE; 16\n2; Mintafalva SC; 14\n3; Próbaháza KK; 12\n4; Tesztvár SE; 10\n5; Mintaliget DSE; 8",
+  v_alter:"8–12 éves gyerekeknek",v_zeitraum:"Próbaedzés december 2-tól",v_kontakt:"utanpotlas@pelda-egyesulet.example",
+  v_st_titel:"Játéknap, november 29–30.",v_st_zeilen:"Szo; 11:00; U12; Példaváros SE\nSzo; 15:00; U16; Mintafalva SC\nVas; 13:00; Nők; Próbaháza KK\nVas; 17:00; Férfiak; Tesztvár SE",
+  v_tm_name:"Minta Alex",v_tm_position:"Irányító · 7",v_tm_team:"Férfi 1",
+  v_eh_ergebnis:"78:65",v_eh_gegner:"Példaváros SE",v_eh_zeilen:"Minta A.; 24 pont\nPélda K.; 18 pont\nPróba S.; 12 pont",
+  v_tr_gruppe:"U14",v_tr_tag:"Kedd és csütörtök",v_tr_zeit:"17:00–18:30",v_tr_ort:"Példavárosi Sportcsarnok",
+  v_gw_titel:"Gratulálunk",v_gw_name:"U14-es csapatunknak",v_gw_anlass:"a megyei bajnoki címhez",
+  v_ev_titel:"Nyári torna",v_ev_datum:"június 12., szombat",v_ev_ort:"Példavárosi Sportcsarnok",v_ev_text:"Nyolc csapat, grill és gyerekprogramok. Mindenkit szeretettel várunk!"},
+ en:{v_datum:"Saturday, 29 Nov",v_uhrzeit:"6:00 pm",v_gegner:"Example Town SC",v_halle:"Example Town Sports Hall",
+  v_liga:"County League Men",v_top5:"1; Example Town SC; 16\n2; Sample Village SC; 14\n3; Demo City BC; 12\n4; Testfield AC; 10\n5; Mockford SC; 8",
+  v_alter:"Children aged 8 to 12",v_zeitraum:"Trial sessions from 2 December",v_kontakt:"youth@sample-club.example",
+  v_st_titel:"Matchday 29/30 Nov",v_st_zeilen:"Sat; 11:00; U12; Example Town SC\nSat; 15:00; U16; Sample Village SC\nSun; 13:00; Women; Demo City BC\nSun; 17:00; Men; Testfield AC",
+  v_tm_name:"Alex Sample",v_tm_position:"Guard · No. 7",v_tm_team:"Men 1",
+  v_eh_ergebnis:"78:65",v_eh_gegner:"Example Town SC",v_eh_zeilen:"A. Sample; 24 pts\nK. Example; 18 pts\nS. Demo; 12 pts",
+  v_tr_gruppe:"U14",v_tr_tag:"Tuesday and Thursday",v_tr_zeit:"5:00–6:30 pm",v_tr_ort:"Example Town Sports Hall",
+  v_gw_titel:"Congratulations",v_gw_name:"to our U14",v_gw_anlass:"on winning the county league",
+  v_ev_titel:"Summer tournament",v_ev_datum:"Saturday, 12 June",v_ev_ort:"Example Town Sports Hall",v_ev_text:"Eight teams, barbecue and activities for children. Everyone is welcome!"}};
+const VBEISPIEL_FUSSBALL={
+ de:{v_tm_position:"Sturm · Nr. 9",v_eh_ergebnis:"3:1",v_eh_zeilen:"A. Beispiel; 2 Tore\nK. Muster; 1 Tor"},
+ hu:{v_tm_position:"Csatár · 9",v_eh_ergebnis:"3:1",v_eh_zeilen:"Minta A.; 2 gól\nPélda K.; 1 gól"},
+ en:{v_tm_position:"Forward · No. 9",v_eh_ergebnis:"3:1",v_eh_zeilen:"A. Sample; 2 goals\nK. Example; 1 goal"}};
+/* Ersetzt nur Felder, in denen noch das bisherige Beispiel steht (Eingaben bleiben) */
+function vBeispieleSetzen(){const neu=Object.assign({},VBEISPIEL_DE,VBEISPIEL_SPRACHE[SPRACHE]||{},FUSSBALL?VBEISPIEL_FUSSBALL[SPRACHE]||{}:{});
+  for(const id in neu){const feld=document.getElementById(id);if(feld.value.trim()===VBEISPIEL[id].trim())feld.value=neu[id];VBEISPIEL[id]=neu[id];}}
+for(const id in VBEISPIEL)document.getElementById(id).value=VBEISPIEL[id];
+/* Story 9:16: Inhalt um 30 % größer, damit die hohe Fläche gefüllt ist (Post bleibt 1:1 wie gezeichnet) */
+function vFak(W,H){return H/W>1.4?1.3:1;}
+function vWert(id){return String(document.getElementById(id).value||"").trim();}
+function vIstBeispiel(){return (VFELDER[state.vorlage]||[]).some(id=>vWert(id)!==""&&vWert(id)===VBEISPIEL[id].trim());}
+function vTop5(){return vWert("v_top5").split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,5).map(l=>{const z=l.split(/[;|\t]/).map(s=>s.trim());return {pos:z[0]||"",name:z[1]||"",pkt:z[2]||""};});}
+function vEigen(name){const n=String(name||"").trim().toLowerCase();return !!n&&!!VEREIN&&[VEREIN.short_name,VEREIN.verein_name].some(x=>x&&String(x).trim().toLowerCase()===n);}
+function vMische(farbe,ziel,anteil){const a=vRgb(farbe);if(!a)return farbe; /* #rgb, #rrggbb oder rgb(...) */
+  const b=ziel==="schwarz"?[0,0,0]:[255,255,255];return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*anteil)).join(",")+")";}
+/* ===== Farben und Kontrast der neuen Vorlagen (24.11.2026) =====
+   Hintergrund Layout B = Themenfarbe des Vereins (sonst Akzentfarbe). Schrift Weiß oder Schwarz,
+   je nachdem, was auf dem Hintergrund den höheren Kontrast hat (WCAG-Formel). Die Akzentfarbe
+   hebt nur hervor, wenn sie auf dem Hintergrund mindestens 3:1 erreicht; Akzent als Schrift auf
+   dunklen Flächen wird so weit aufgehellt, bis 4,5:1 erreicht ist. */
+function vRgb(f){f=String(f||"").trim();let m=f.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);if(m)return [+m[1],+m[2],+m[3]];
+  let h=f.replace(/^#/,"");if(/^[0-9a-f]{3}$/i.test(h))h=h.split("").map(z=>z+z).join("");return /^[0-9a-f]{6}$/i.test(h)?[0,2,4].map(i=>parseInt(h.substr(i,2),16)):null;}
+function vLum(f){const r=vRgb(f);if(!r)return null;const k=r.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*k[0]+.7152*k[1]+.0722*k[2];}
+function vKontrast(a,b){const x=vLum(a),y=vLum(b);if(x==null||y==null)return 0;return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+const V_WEISS="#ffffff",V_SCHWARZ="#0B0E13",V_DUNKEL="#161D26";
+/* Weiß oder Schwarz: höchster Mindest-Kontrast über alle angegebenen Hintergründe */
+function vTextAuf(...hg){const min=t=>Math.min(...hg.map(h=>vKontrast(t,h)));return min(V_WEISS)>=min(V_SCHWARZ)?V_WEISS:V_SCHWARZ;}
+function vGueltig(f){return vRgb(f)?String(f).trim():null;}
+function vHinterB(){return vGueltig(VEREIN&&VEREIN.thema_farbe)||vGueltig(VEREIN&&VEREIN.akzent_farbe)||akzent();}
+/* Farben Layout B (vom letzten vGrundB gesetzt, für Listen in derselben Grafik) */
+let VB={bg:"#000",von:"#000",bis:"#000",fa:V_WEISS,fa2:V_WEISS,hl:V_WEISS};
+function vFarbenB(){const bg=vHinterB(),fa=vTextAuf(bg,vMische(bg,"schwarz",.25));let von=bg,bis=vMische(bg,"schwarz",.25);
+  /* reicht der Kontrast nicht (4,5:1), den Hintergrund schrittweise etwas abdunkeln bzw. aufhellen */
+  for(let i=1;i<=8&&Math.min(vKontrast(fa,von),vKontrast(fa,bis))<4.5;i++){const z=fa===V_WEISS?"schwarz":"weiss";von=vMische(bg,z,i*.05);bis=vMische(bg,z,fa===V_WEISS?.25+i*.05:i*.05);}
+  const 
+  fa2=fa===V_WEISS?"rgba(255,255,255,.9)":"rgba(11,14,19,.86)",
+  roh=vGueltig(VEREIN&&VEREIN.akzent_farbe)||vGueltig(VEREIN&&VEREIN.thema_farbe)||akzent(),
+  hl=(String(roh).toLowerCase()!==String(bg).toLowerCase()&&Math.min(vKontrast(roh,von),vKontrast(roh,bis))>=3)?roh:fa;
+  return {bg,von,bis,fa,fa2,hl};}
+/* Akzent als Schrift auf dunklen Flächen: notfalls aufhellen, bis 4,5:1 */
+let _vAkzText={f:null,t:null};
+function vAkzentText(){const a=akzent();if(_vAkzText.f===a)return _vAkzText.t;let t=a;for(let i=1;i<=10&&vKontrast(t,V_DUNKEL)<4.5;i++)t=vMische(a,"weiss",i*.1);_vAkzText={f:a,t};return t;}
+/* ===== Rahmenfarben Layout A/C (24.11.2026) =====
+   Dunkler Rahmen wie bisher. Ist die Vereinsfarbe so dunkel, dass der Generator sie sonst durch Weiß
+   ersetzt (Helligkeit < MIN_HELLIGKEIT), bekommen die neuen Vorlagen in A und C einen HELLEN Rahmen,
+   damit die Vereinsfarbe sichtbar bleibt. Schrift dort dunkel; Vereinsfarbe als Schrift mind. 4,5:1. */
+function vVereinsfarbe(){return vGueltig(VEREIN&&VEREIN.akzent_farbe)||vGueltig(VEREIN&&VEREIN.thema_farbe)||akzent();}
+function vHellerRahmen(){const l=helligkeit(vVereinsfarbe());return l!==null&&l<MIN_HELLIGKEIT;}
+const V_HELL_GRUND="#E6EAF0",V_HELL_KARTE="#FFFFFF",V_HELL_BALKEN="#F1F4F8";
+function vRahmenFarben(){
+  if(!vHellerRahmen())return {hell:false,text:"#fff",text2:GRAU_HELL,text3:GRAU,bar:"#161D26",barRand:"#2C3746",linie:"#4A5768",
+    akzFill:akzent(),akzText:vAkzentText(),balkenFill:vMische(akzent(),"schwarz",.55),balkenText:"#fff",badgeBg:"rgba(255,255,255,.08)",badgeRand:"#4A5768"};
+  const f=vVereinsfarbe();let t=f;for(let i=1;i<=10&&vKontrast(t,V_HELL_BALKEN)<4.5;i++)t=vMische(f,"schwarz",i*.1);
+  return {hell:true,text:"#0B0E13",text2:"#3A4553",text3:"#535E6C",bar:V_HELL_BALKEN,barRand:"#D5DCE5",linie:"#B8C2CE",
+    akzFill:f,akzText:t,balkenFill:vMische(f,"weiss",.72),balkenText:"#0B0E13",badgeBg:"rgba(11,14,19,.78)",badgeRand:"rgba(11,14,19,.78)"};}
+let VR=null;
+/* Rahmen + Kopfzeile für Layout A/C: dunkel = bisherige frame()/eyebrow(), hell = eigene Fassung */
+function vRahmen(c,W,H,titel,sub){if(!VR.hell){frame(c,W,H);eyebrow(c,W,H,titel,sub);return;}
+  const m=masse(W,H),S=m.S,f=VR.akzFill;sub=datumPunkt(sub);
+  if(!RAHMEN_FERTIG){ /* Post 4:5: Hintergrund steht schon */
+  c.fillStyle=V_HELL_GRUND;c.fillRect(0,0,W,H);c.fillStyle=V_HELL_KARTE;rr(c,W*.045,H*.045,W*.91,H*.91,S*.03);c.fill();
+  c.save();c.fillStyle=f;c.beginPath();c.moveTo(W,0);c.lineTo(W,H*.12);c.lineTo(W*.83,0);c.closePath();c.fill();c.restore();
+  /* Sponsor-Bereich bleibt dunkel (der Sponsorkasten ist für dunklen Grund gebaut) */
+  const su=m.sLabelY-S*.04,ende=H*.955;c.save();rr(c,W*.045,su,W*.91,ende-su,S*.03);c.clip();c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,ende-su);c.restore();
+  c.fillStyle="#10151C";c.fillRect(W*.045,su,W*.91,S*.03);}
+  drawSponsors(c,W,H);
+  const b=headerBrand(c,W,H),tx=b.tx+S*.028,mw=W*.8-tx;c.fillStyle=f;rr(c,b.tx,b.cy-S*.03,S*.011,S*.06,3);c.fill();
+  txt(c,titel,tx,b.cy-S*.006,{size:S*.032,weight:900,spacing:2,upper:true,maxW:mw,color:VR.text});
+  txt(c,einpassen(c,sub||"",mw,S*.021,600,.8).text,tx,b.cy+S*.03,{size:S*.021,weight:600,color:VR.text3,maxW:mw});}
+/* Hinweis "Beispieldaten" unter der Kopfzeile rechts, solange ein Beispielwert drinsteht */
+function vBadge(c,W,H,aufFarbe){if(!vIstBeispiel())return;const m=masse(W,H),S=m.S,t=vt("beispiel").toUpperCase(),z=S*.019,w=breite(c,t,z,800)+t.length*2+S*.036,h=S*.036,x=W*.91-w,y=m.kopfY+m.kopfH+S*.002;
+  c.save();c.fillStyle=aufFarbe?"rgba(0,0,0,.6)":VR.badgeBg;rr(c,x,y,w,h,h/2);c.fill();c.lineWidth=Math.max(2,S*.002);c.strokeStyle=aufFarbe?"rgba(255,255,255,.6)":VR.badgeRand;c.stroke();c.restore();
+  txt(c,t,x+w/2,y+h/2,{size:z,weight:800,align:"center",baseline:"middle",color:"#fff",spacing:2});}
+/* Vereinslogo auf weißer Kachel, Mitte (cx, cy), Kantenlänge g */
+function vLogoKachel(c,cx,cy,g){const a=logoBereich(),pad=g*.08;c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=g*.08;c.fillStyle="#fff";rr(c,cx-g/2,cy-g/2,g,g,g*.14);c.fill();c.restore();
+  if(LOGO.complete&&LOGO.naturalWidth&&a.w&&a.h){const s=Math.min((g-2*pad)/a.w,(g-2*pad)/a.h),iw=a.w*s,ih=a.h*s;c.drawImage(LOGO,a.x,a.y,a.w,a.h,Math.round(cx-iw/2),Math.round(cy-ih/2),Math.round(iw),Math.round(ih));}}
+/* Bildfläche (Layout A): eigenes Bild (Adresse) oder Vereinslogo auf Vereinsfarbe */
+function vBild(c,x,y,w,h,platzhalter){const S=Math.min(w,h),url=vWert("v_bild"),im=url?logoImg(url):null,ok=im&&im.complete&&im.naturalWidth&&!im.failed;
+  c.save();rr(c,x,y,w,h,Math.min(w,h)*.06);c.clip();
+  if(ok){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih);}
+  else{const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,VR.akzFill);g.addColorStop(1,vMische(VR.akzFill,"schwarz",.45));c.fillStyle=g;c.fillRect(x,y,w,h);
+    c.globalAlpha=.1;c.fillStyle="#fff";for(let i=-h;i<w;i+=S*.16){c.beginPath();c.moveTo(x+i,y+h);c.lineTo(x+i+S*.06,y+h);c.lineTo(x+i+S*.06+h,y);c.lineTo(x+i+h,y);c.closePath();c.fill();}c.globalAlpha=1;
+    if(platzhalter==="person")vPerson(c,x+w/2,y+h,Math.min(h*.9,w*.5));else vLogoKachel(c,x+w/2,y+h/2,Math.min(h*.62,w*.4));}
+  c.restore();}
+/* Zeilen zentriert und senkrecht mittig zwischen top und bot: {t,size,weight,color,spacing,upper,gap} */
+function vStapel(c,W,zeilen,top,bot,farbe,fak){fak=fak||1;zeilen=zeilen.map(z=>Object.assign({},z,{size:z.size*fak,gap:(z.gap||0)*fak}));const hoehe=z=>z.size*1.18;let ges=zeilen.reduce((s,z)=>s+hoehe(z)+(z.gap||0),0);
+  /* passt der Block nicht zwischen top und bot: alle Zeilen gleichmäßig verkleinern */
+  if(ges>bot-top&&ges>0){const f=(bot-top)/ges;zeilen=zeilen.map(z=>Object.assign({},z,{size:z.size*f,gap:(z.gap||0)*f}));ges=bot-top;}
+  let y=top+Math.max(0,(bot-top-ges)/2);
+  for(const z of zeilen){const h=hoehe(z),t=z.upper?String(z.t||"").toUpperCase():String(z.t||""),e=einpassen(c,t,W*.8,z.size,z.weight||800,.5);
+    if(e.text)txt(c,e.text,W/2,y+h/2,{size:e.size,weight:z.weight||800,align:"center",baseline:"middle",color:z.color||farbe,spacing:z.spacing||0});y+=h+(z.gap||0);}}
+/* Top 5 als Liste; modus "dunkel" (Rahmen) oder "farbe" (Vereinsfarbe als Hintergrund) */
+function vListe(c,W,H,rows,top,bot,modus,einheit){const m=masse(W,H),S=m.S,x=m.x,w=m.w,grund=modus==="farbe"?VB.fa:VR.text,linie=modus==="farbe"?grund:VR.linie;
+  if(!rows.length){txt(c,vt("keineZeilen"),W/2,(top+bot)/2,{size:S*.028,weight:700,align:"center",color:modus==="farbe"?grund:VR.text3,maxW:w});return;}
+  const k=vFak(W,H),n=rows.length,h=Math.min(S*.085*k,(bot-top)/n);let y=top+Math.max(0,(bot-top-n*h)/2);
+  rows.forEach((r,i)=>{const eigen=vEigen(r.name),z=Math.min(S*.036*k,h*.46),gw=eigen?900:700;let f=grund;
+    if(eigen){if(modus==="farbe"){c.save();c.fillStyle=grund===V_WEISS?"rgba(0,0,0,.22)":"rgba(255,255,255,.3)";rr(c,x-S*.01,y+h*.08,w+S*.02,h*.84,S*.014);c.fill();c.restore();}else f=VR.akzText;}
+    if(i){c.save();c.strokeStyle=linie;c.globalAlpha=.35;c.lineWidth=Math.max(1,S*.0015);c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.stroke();c.restore();}
+    txt(c,r.pos?r.pos+".":"",x+S*.015,y+h/2,{size:z,weight:900,baseline:"middle",color:f});
+    const pk=r.pkt?r.pkt+(einheit===undefined?" "+vt("pkt"):""):"",pw=pk?breite(c,pk,z,800):0;
+    const e=einpassen(c,String(r.name).toUpperCase(),w-pw-S*.13,z,gw,.6);txt(c,e.text,x+S*.09,y+h/2,{size:e.size,weight:gw,baseline:"middle",color:f});
+    if(pk)txt(c,pk,x+w-S*.015,y+h/2,{size:z,weight:800,align:"right",baseline:"middle",color:f});y+=h;});}
+/* Layout C: Datenzeilen als Balken {label, wert} */
+function vBalken(c,W,H,reihen,top,bot){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,n=reihen.length,gap=S*.022*k,h=Math.min(S*.13*k,(bot-top-gap*(n-1))/n);let y=top+Math.max(0,(bot-top-(n*h+(n-1)*gap))/2);
+  for(const r of reihen){c.save();c.fillStyle=VR.bar;rr(c,x,y,w,h,S*.018);c.fill();c.lineWidth=Math.max(2,S*.0022);c.strokeStyle=VR.barRand;c.stroke();c.fillStyle=VR.akzFill;rr(c,x,y,S*.012,h,S*.006);c.fill();c.restore();
+    const lw=w*.3;txt(c,String(r.label).toUpperCase(),x+S*.04,y+h/2,{size:S*.022*k,weight:800,baseline:"middle",color:VR.akzText,spacing:2,maxW:lw-S*.04});
+    const vx=x+lw+S*.02,vw=w-lw-S*.06,e=einpassen(c,r.wert,vw,Math.min(S*.046*k,h*.42),800,.45);txt(c,e.text,vx,y+h/2,{size:e.size,weight:800,baseline:"middle",color:VR.text});
+    y+=h+gap;}}
+/* Layout C Tabelle: Balkenlänge nach Punkten, eigener Verein in Vereinsfarbe */
+function vTabBalken(c,W,H,rows,top,bot,einheit){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,n=rows.length,gap=S*.02*k,h=Math.min(S*.115*k,(bot-top-gap*(n-1))/n);let y=top+Math.max(0,(bot-top-(n*h+(n-1)*gap))/2);
+  const zahl=r=>parseFloat(String(r.pkt).replace(",","."))||0,maxP=Math.max(1,...rows.map(zahl)),nrW=S*.08,bx=x+nrW,bw=w-nrW;
+  for(const r of rows){const eigen=vEigen(r.name),name=String(r.name).toUpperCase(),schrift=eigen?vTextAuf(VR.akzFill):VR.balkenText;
+    let anteil=Math.max(.32,zahl(r)/maxP);if(eigen)anteil=Math.min(1,Math.max(anteil,(breite(c,name,S*.032*k,800)+S*.07)/bw));
+    txt(c,r.pos,x+nrW*.45,y+h/2,{size:S*.04*k,weight:900,align:"center",baseline:"middle",color:eigen?VR.akzText:VR.text});
+    c.save();c.fillStyle=VR.bar;rr(c,bx,y,bw,h,S*.016);c.fill();c.fillStyle=eigen?VR.akzFill:VR.balkenFill;rr(c,bx,y,bw*anteil,h,S*.016);c.fill();c.restore();
+    const pk=r.pkt?r.pkt+(einheit===undefined?" "+vt("pkt"):""):"",pw=pk?breite(c,pk,S*.032*k,800):0;
+    c.save();if(schrift===V_WEISS){c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=S*.008;}
+    const e=einpassen(c,name,bw-pw-S*.09,S*.032*k,800,.6);txt(c,e.text,bx+S*.03,y+h/2,{size:e.size,weight:800,baseline:"middle",color:schrift});
+    if(pk)txt(c,pk,bx+bw-S*.03,y+h/2,{size:S*.032*k,weight:800,align:"right",baseline:"middle",color:eigen&&anteil>=.999?schrift:(VR.hell?VR.balkenText:"#fff")});c.restore();
+    y+=h+gap;}}
+/* Layout B: Vereinsfarbe als großer Hintergrund, Logo oben mittig, Sponsor unten auf dunklem Streifen */
+function vGrundB(c,W,H){const m=masse(W,H),S=m.S,g=c.createLinearGradient(0,0,W,H);VB=vFarbenB();const su=m.sLabelY-S*.05;
+  if(!RAHMEN_FERTIG){g.addColorStop(0,VB.von);g.addColorStop(1,VB.bis);c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalAlpha=.08;c.fillStyle="#000";c.beginPath();c.moveTo(0,H*.62);c.lineTo(W,H*.38);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();c.restore();
+  c.fillStyle="#0B0E13";c.fillRect(0,su,W,H-su);}
+  drawSponsors(c,W,H);
+  const lg=m.kopfH*1.25*vFak(W,H);vLogoKachel(c,W/2,m.kopfY+lg/2,lg);return {top:m.kopfY+lg+S*.04,bot:su-S*.04,fa:VB.fa,fa2:VB.fa2,hl:VB.hl};}
+function vZeichne(c,W,H){VR=vRahmenFarben();if(VNEU[state.vorlage]){vZeichneNeu(c,W,H);return;}
+  const v=state.vorlage,L=state.layout,m=masse(W,H),S=m.S,story=H/W>1.4,k=vFak(W,H);
+  const titel={spiel:vt("spielTitel"),tabelle5:vt("tabTitel"),werbung:vt("werbTitel")}[v],sub=v==="tabelle5"?vWert("v_liga"):kurz();
+  const wann=[vWert("v_datum"),vWert("v_uhrzeit")].filter(Boolean).join(" · ");
+  if(L==="B"){const r=vGrundB(c,W,H),fa=r.fa,fa2=r.fa2;
+    if(v==="tabelle5"){const kh=S*.15;vStapel(c,W,[{t:titel,size:S*.034,weight:800,upper:true,spacing:4,color:fa2},{t:sub,size:S*.048,weight:900,color:r.hl}],r.top,r.top+kh*k,fa,k);vListe(c,W,H,vTop5(),r.top+kh*k+S*.02,r.bot,"farbe");}
+    else if(v==="spiel")vStapel(c,W,[{t:titel,size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.03},{t:kurz(),size:S*.05,weight:900,upper:true},{t:vt("vs"),size:S*.034,weight:700,color:fa2},
+      {t:vWert("v_gegner"),size:S*.075,weight:900,color:r.hl,upper:true,gap:S*.04},{t:wann,size:S*.05,weight:900},{t:vWert("v_halle"),size:S*.032,weight:700,color:fa2}],r.top,r.bot,fa,k);
+    else vStapel(c,W,[{t:titel,size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.02},{t:vt("machMit"),size:S*.11,weight:900,color:r.hl,upper:true,gap:S*.03},{t:vWert("v_alter"),size:S*.045,weight:800},
+      {t:vWert("v_zeitraum"),size:S*.05,weight:900,gap:S*.03},{t:vWert("v_kontakt"),size:S*.032,weight:700,color:fa2}],r.top,r.bot,fa,k);
+    vBadge(c,W,H,true);return;}
+  vRahmen(c,W,H,titel,sub);
+  if(L==="A"){const bh=(m.bot-m.top)*(v==="tabelle5"?(story?.36:.28):(story?.5:.42)),t2=m.top+bh+S*.03;vBild(c,m.x,m.top,m.w,bh);
+    if(v==="spiel")vStapel(c,W,[{t:kurz(),size:S*.046,weight:900,upper:true},{t:vt("vs")+" "+vWert("v_gegner"),size:S*.046,weight:900,upper:true,gap:S*.014},
+      {t:wann,size:S*.044,weight:900,color:VR.akzText,gap:S*.004},{t:vWert("v_halle"),size:S*.03,weight:600,color:VR.text2}],t2,m.bot,VR.text,k);
+    else if(v==="werbung")vStapel(c,W,[{t:vt("machMit"),size:S*.07,weight:900,upper:true,gap:S*.008},{t:vWert("v_alter"),size:S*.038,weight:800,gap:S*.004},
+      {t:vWert("v_zeitraum"),size:S*.042,weight:900,color:VR.akzText,gap:S*.004},{t:vWert("v_kontakt"),size:S*.028,weight:600,color:VR.text2}],t2,m.bot,VR.text,k);
+    else vListe(c,W,H,vTop5(),t2,m.bot,"dunkel");
+    vBadge(c,W,H);return;}
+  /* Layout C: Daten im Vordergrund */
+  if(v==="spiel")vBalken(c,W,H,[{label:vt("datumL"),wert:vWert("v_datum")},{label:vt("anpfiff"),wert:vWert("v_uhrzeit")},{label:vt("gegnerL"),wert:vWert("v_gegner")},{label:vt("halleL"),wert:vWert("v_halle")}],m.top,m.bot);
+  else if(v==="werbung"){const kh=S*.1*k;txt(c,vt("machMit").toUpperCase(),W/2,m.top+kh/2,{size:S*.06*k,weight:900,align:"center",baseline:"middle",maxW:m.w,color:VR.text});
+    vBalken(c,W,H,[{label:vt("wer"),wert:vWert("v_alter")},{label:vt("wann"),wert:vWert("v_zeitraum")},{label:vt("kontaktL"),wert:vWert("v_kontakt")}],m.top+kh+S*.02,m.bot);}
+  else{const rows=vTop5();if(rows.length)vTabBalken(c,W,H,rows,m.top,m.bot);else txt(c,vt("keineZeilen"),W/2,(m.top+m.bot)/2,{size:S*.03,weight:700,align:"center",color:VR.text3,maxW:m.w});}
+  vBadge(c,W,H);}
+/* ===== Sechs weitere Vorlagen (24.11.2026): Spieltag, Teamvorstellung, Ergebnis+, Training, Glückwunsch, Turnier/Event ===== */
+function S0(W,H){return Math.min(W,H);}
+/* Bildfeld: bei Layout A immer, bei der Teamvorstellung auch in B (rundes Foto) */
+function vBildFeld(){vf_bild.hidden=!(state.layout==="A"||(state.vorlage==="team"&&state.layout==="B"));}
+/* neutraler Personen-Platzhalter (gezeichnet, kein Foto): Kopf + Schultern, Fuß bei (cx, unten) */
+function vPerson(c,cx,unten,g){c.save();c.fillStyle="rgba(255,255,255,.78)";c.beginPath();c.arc(cx,unten-g*.66,g*.2,0,Math.PI*2);c.fill();
+  c.beginPath();c.moveTo(cx-g*.4,unten);c.bezierCurveTo(cx-g*.4,unten-g*.36,cx-g*.22,unten-g*.43,cx,unten-g*.43);c.bezierCurveTo(cx+g*.22,unten-g*.43,cx+g*.4,unten-g*.36,cx+g*.4,unten);c.closePath();c.fill();c.restore();}
+/* rundes Foto (Teamvorstellung, Layout B) */
+function vRundFoto(c,cx,cy,d){const url=vWert("v_bild"),im=url?logoImg(url):null,ok=im&&im.complete&&im.naturalWidth&&!im.failed;
+  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=d*.06;c.fillStyle="#fff";c.beginPath();c.arc(cx,cy,d/2+d*.03,0,Math.PI*2);c.fill();c.restore();
+  c.save();c.beginPath();c.arc(cx,cy,d/2,0,Math.PI*2);c.clip();
+  if(ok){const s=Math.max(d/im.naturalWidth,d/im.naturalHeight);c.drawImage(im,cx-im.naturalWidth*s/2,cy-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s);}
+  else{c.fillStyle=vMische(akzent(),"schwarz",.45);c.fillRect(cx-d/2,cy-d/2,d,d);vPerson(c,cx,cy+d/2,d*.95);}
+  c.restore();}
+/* Text in höchstens n Zeilen umbrechen */
+function vUmbruch(c,text,maxW,size,weight,n){const worte=String(text||"").split(/\s+/).filter(Boolean),z=[];let akt="";
+  for(const w of worte){const t=akt?akt+" "+w:w;if(!akt||breite(c,t,size,weight)<=maxW)akt=t;else{z.push(akt);akt=w;}}if(akt)z.push(akt);
+  if(z.length>n){const rest=z.slice(n-1).join(" ");z.length=n-1;z.push(einpassen(c,rest,maxW,size,weight,1).text);}return z;}
+function vZeilen(id){return vWert(id).split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[;|\t]/).map(x=>x.trim()));}
+function vSpiele(){return vZeilen("v_st_zeilen").slice(0,8).map(z=>({tag:z[0]||"",zeit:z[1]||"",team:z[2]||"",gegner:z[3]||""}));}
+function vHighlights(){return vZeilen("v_eh_zeilen").slice(0,5).map(z=>({pos:"",name:z[0]||"",pkt:z[1]||""}));}
+function vErg(){return vWert("v_eh_ergebnis").replace(/\s*:\s*/," : ");}
+function vSpielText(r){return [r.team,r.gegner?vt("vs")+" "+r.gegner:""].filter(Boolean).join("  ");}
+/* Spielliste (Spieltag): links Tag + Zeit, rechts Mannschaft vs. Gegner; modus "dunkel" oder "farbe" */
+function vSpielListe(c,W,H,rows,top,bot,modus){const m=masse(W,H),S=m.S,k=vFak(W,H),x=m.x,w=m.w,grund=modus==="farbe"?VB.fa:VR.text,linie=modus==="farbe"?grund:VR.linie;
+  if(!rows.length){txt(c,vt("keineSpiele"),W/2,(top+bot)/2,{size:S*.026,weight:700,align:"center",color:modus==="farbe"?grund:VR.text3,maxW:w});return;}
+  const n=rows.length,h=Math.min(S*.1*k,(bot-top)/n),z=Math.min(S*.034*k,h*.4),lw=w*.3;let y=top+Math.max(0,(bot-top-n*h)/2);
+  rows.forEach((r,i)=>{if(i){c.save();c.strokeStyle=linie;c.globalAlpha=.35;c.lineWidth=Math.max(1,S*.0015);c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.stroke();c.restore();}
+    txt(c,(r.tag+" "+r.zeit).trim().toUpperCase(),x+S*.01,y+h/2,{size:z,weight:900,baseline:"middle",color:modus==="farbe"?grund:VR.akzText,maxW:lw-S*.02});
+    const e=einpassen(c,vSpielText(r).toUpperCase(),w-lw-S*.01,z,800,.6);txt(c,e.text,x+lw,y+h/2,{size:e.size,weight:800,baseline:"middle",color:grund});y+=h;});}
+/* Je Vorlage: name (Knopf-Info), titel/sub (Kopfzeile), bild (Platzhalter A), anteil (Bildhöhe A: [Post, Story]), A/B/C = Zeichnen */
+const VNEU={
+ spieltag:{name:"nSpieltag",titel:"stGrafik",sub:()=>vWert("v_st_titel"),anteil:[.26,.32],
+  A:(c,W,H,t,b)=>vSpielListe(c,W,H,vSpiele(),t,b,"dunkel"),
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),kh=S*.15*k;vStapel(c,W,[{t:vt("stGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2},{t:vWert("v_st_titel"),size:S*.048,weight:900,color:r.hl}],r.top,r.top+kh,fa,k);vSpielListe(c,W,H,vSpiele(),r.top+kh+S*.02,r.bot,"farbe");},
+  C:(c,W,H,t,b)=>{const s=vSpiele();if(!s.length){vSpielListe(c,W,H,s,t,b,"dunkel");return;}vBalken(c,W,H,s.map(r=>({label:(r.tag+" "+r.zeit).trim(),wert:vSpielText(r)})),t,b);}},
+ team:{name:"nTeam",titel:"tmGrafik",sub:()=>vWert("v_tm_team")||kurz(),bild:"person",anteil:[.52,.56],
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_tm_name"),size:S*.066,weight:900,upper:true,gap:S*.008},{t:vWert("v_tm_position"),size:S*.042,weight:900,color:VR.akzText,gap:S*.004},{t:[vWert("v_tm_team"),kurz()].filter(Boolean).join(" · "),size:S*.03,weight:600,color:VR.text2}],t,b,VR.text,k);},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),d=S*(H/W>1.4?.3:.2)*k;vRundFoto(c,W/2,r.top+d/2,d);vStapel(c,W,[{t:vt("tmGrafik"),size:S*.032,weight:800,upper:true,spacing:4,color:fa2,gap:S*.01},{t:vWert("v_tm_name"),size:S*.075,weight:900,color:r.hl,upper:true,gap:S*.01},{t:vWert("v_tm_position"),size:S*.045,weight:900},{t:vWert("v_tm_team"),size:S*.032,weight:700,color:fa2}],r.top+d+S*.02,r.bot,fa,k);},
+  C:(c,W,H,t,b)=>vBalken(c,W,H,[{label:vt("nameL"),wert:vWert("v_tm_name")},{label:vt("positionL"),wert:vWert("v_tm_position")},{label:vt("teamL"),wert:[vWert("v_tm_team"),kurz()].filter(Boolean).join(" · ")}],t,b)},
+ ergebnisHL:{name:"nErgebnisHL",titel:"ehGrafik",sub:()=>kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),anteil:[.3,.34],
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.17*k;vStapel(c,W,[{t:vErg(),size:S*.1,weight:900,color:VR.akzText},{t:kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),size:S*.032,weight:800,upper:true}],t,t+kh,VR.text,k);vListe(c,W,H,vHighlights(),t+kh+S*.01,b,"dunkel","");},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),kh=S*.24*k;vStapel(c,W,[{t:vt("ehGrafik"),size:S*.032,weight:800,upper:true,spacing:4,color:fa2},{t:vErg(),size:S*.12,weight:900,color:r.hl},{t:kurz()+" "+vt("vs")+" "+vWert("v_eh_gegner"),size:S*.034,weight:800,upper:true,color:fa2}],r.top,r.top+kh,fa,k);vListe(c,W,H,vHighlights(),r.top+kh+S*.02,r.bot,"farbe","");},
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.13*k;txt(c,vErg(),W/2,t+kh*.42,{size:S*.085*k,weight:900,align:"center",baseline:"middle",color:VR.akzText,maxW:W*.8});
+    txt(c,vt("ehTop").toUpperCase(),W/2,t+kh*.92,{size:S*.022*k,weight:800,align:"center",baseline:"middle",color:VR.text3,spacing:3});const h=vHighlights();if(h.length)vTabBalken(c,W,H,h,t+kh+S*.02,b,"");}},
+ training:{name:"nTraining",titel:"trGrafik",sub:()=>kurz(),
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_tr_gruppe"),size:S*.07,weight:900,upper:true,gap:S*.008},{t:vWert("v_tr_tag"),size:S*.04,weight:800,gap:S*.004},{t:vWert("v_tr_zeit"),size:S*.044,weight:900,color:VR.akzText,gap:S*.004},{t:vWert("v_tr_ort"),size:S*.03,weight:600,color:VR.text2}],t,b,VR.text,k);},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vt("trGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.02},{t:vWert("v_tr_gruppe"),size:S*.11,weight:900,color:r.hl,upper:true,gap:S*.03},{t:vWert("v_tr_tag"),size:S*.045,weight:800},{t:vWert("v_tr_zeit"),size:S*.055,weight:900,gap:S*.03},{t:vWert("v_tr_ort"),size:S*.032,weight:700,color:fa2}],r.top,r.bot,fa,k);},
+  C:(c,W,H,t,b)=>vBalken(c,W,H,[{label:vt("teamL"),wert:vWert("v_tr_gruppe")},{label:vt("tagL"),wert:vWert("v_tr_tag")},{label:vt("zeitL"),wert:vWert("v_tr_zeit")},{label:vt("ortL"),wert:vWert("v_tr_ort")}],t,b)},
+ glueckwunsch:{name:"nGlueckwunsch",titel:"gwGrafik",sub:()=>kurz(),
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H);vStapel(c,W,[{t:vWert("v_gw_titel"),size:S*.06,weight:900,upper:true,gap:S*.012},{t:vWert("v_gw_name"),size:S*.05,weight:900,color:VR.akzText,gap:S*.006},{t:vWert("v_gw_anlass"),size:S*.034,weight:700,color:VR.text2}],t,b,VR.text,k);},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),tz=vUmbruch(c,vWert("v_gw_titel").toUpperCase(),W*.8,S*.085*k,900,2);vStapel(c,W,[...tz.map((z,i)=>({t:z,size:S*.085,weight:900,color:r.hl,gap:i===tz.length-1?S*.035:0})),{t:vWert("v_gw_name"),size:S*.06,weight:900,gap:S*.012},{t:vWert("v_gw_anlass"),size:S*.036,weight:700,color:fa2}],r.top,r.bot,fa,k);},
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.12*k;txt(c,vWert("v_gw_titel").toUpperCase(),W/2,t+kh/2,{size:S*.055*k,weight:900,align:"center",baseline:"middle",maxW:W*.82,color:VR.text});
+    vBalken(c,W,H,[{label:vt("nameL"),wert:vWert("v_gw_name")},{label:vt("anlassL"),wert:vWert("v_gw_anlass")},{label:vt("teamL"),wert:kurz()}],t+kh+S*.02,b);}},
+ event:{name:"nEvent",titel:"evGrafik",sub:()=>kurz(),anteil:[.36,.42],
+  A:(c,W,H,t,b,k)=>{const S=S0(W,H),tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.03*k,600,2);vStapel(c,W,[{t:vWert("v_ev_titel"),size:S*.066,weight:900,upper:true,gap:S*.008},{t:[vWert("v_ev_datum"),vWert("v_ev_ort")].filter(Boolean).join(" · "),size:S*.038,weight:900,color:VR.akzText,gap:S*.014},...tx.map(z=>({t:z,size:S*.03,weight:600,color:VR.text2}))],t,b,VR.text,k);},
+  B:(c,W,H,r,fa,fa2,k)=>{const S=S0(W,H),tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.034*k,700,3);vStapel(c,W,[{t:vt("evGrafik"),size:S*.034,weight:800,upper:true,spacing:4,color:fa2,gap:S*.02},{t:vWert("v_ev_titel"),size:S*.09,weight:900,color:r.hl,upper:true,gap:S*.025},{t:vWert("v_ev_datum"),size:S*.05,weight:900},{t:vWert("v_ev_ort"),size:S*.036,weight:800,gap:S*.03},...tx.map(z=>({t:z,size:S*.034,weight:700,color:fa2}))],r.top,r.bot,fa,k);},
+  C:(c,W,H,t,b,k)=>{const S=S0(W,H),kh=S*.12*k;txt(c,vWert("v_ev_titel").toUpperCase(),W/2,t+kh/2,{size:S*.06*k,weight:900,align:"center",baseline:"middle",maxW:W*.82,color:VR.text});
+    const tx=vUmbruch(c,vWert("v_ev_text"),W*.8,S*.03*k,600,3),th=tx.length?S*.045*k*tx.length+S*.03:0;
+    vBalken(c,W,H,[{label:vt("datumL"),wert:vWert("v_ev_datum")},{label:vt("ortL"),wert:vWert("v_ev_ort")}],t+kh+S*.02,b-th);
+    if(tx.length)vStapel(c,W,tx.map(z=>({t:z,size:S*.03,weight:600,color:VR.text2})),b-th,b,VR.text2,k);}}};
+function vZeichneNeu(c,W,H){const d=VNEU[state.vorlage],L=state.layout,m=masse(W,H),S=m.S,k=vFak(W,H),story=H/W>1.4;
+  if(L==="B"){const r=vGrundB(c,W,H),fa=r.fa,fa2=r.fa2;d.B(c,W,H,r,fa,fa2,k);vBadge(c,W,H,true);return;}
+  vRahmen(c,W,H,vt(d.titel),d.sub());
+  if(L==="A"){const a=d.anteil||[.42,.5],bh=(m.bot-m.top)*(story?a[1]:a[0]),t2=m.top+bh+S*.03;vBild(c,m.x,m.top,m.w,bh,d.bild);d.A(c,W,H,t2,m.bot,k);vBadge(c,W,H);return;}
+  d.C(c,W,H,m.top,m.bot,k);vBadge(c,W,H);}
+function renderVorlage(){drawAll((c,W,H)=>vZeichne(c,W,H));
+  info("<b>"+esc(({spiel:vt("vSpiel"),tabelle5:vt("vTabelle"),werbung:vt("vWerbung")})[state.vorlage]||vt(VNEU[state.vorlage].name))+"</b> · Layout "+esc(state.layout)+"<br>"+esc(vt("info")));}
+function vorlageAn(v){state.vorlage=v;state.type=null;state.seite=0;document.body.classList.add("vorlage-aktiv");
+  document.querySelectorAll("#typeSeg button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll("#vorlageSeg button").forEach(b=>b.classList.toggle("active",b.dataset.vorlage===v));
+  vorlageWrap.hidden=false;for(const k in VFELDER)document.getElementById("vf_"+k).hidden=(k!==v);vBildFeld();
+  gameWrap.hidden=weekWrap.hidden=teamWrap.hidden=ergebnisFields.hidden=manualListWrap.hidden=true;hinweis.hidden=true;if(refresh)refresh.style.display="none";
+  render();}
+function vorlageAus(){if(!state.vorlage)return;state.vorlage=null;document.body.classList.remove("vorlage-aktiv");vorlageWrap.hidden=true;
+  document.querySelectorAll("#vorlageSeg button").forEach(b=>b.classList.remove("active"));}
+document.querySelectorAll("#vorlageSeg button").forEach(b=>b.addEventListener("click",()=>vorlageAn(b.dataset.vorlage)));
+document.querySelectorAll("#layoutSeg button").forEach(b=>b.addEventListener("click",()=>{state.layout=b.dataset.layout;
+  document.querySelectorAll("#layoutSeg button").forEach(x=>x.classList.toggle("active",x.dataset.layout===state.layout));vBildFeld();if(state.vorlage)render();}));
+[...Object.keys(VBEISPIEL),"v_bild"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{if(state.vorlage)render();}));
 
 /* ===== Start: Verein und Sponsoren laden, Spiele und Tabellen erst bei Auswahl ===== */
 function fillSponsorSelect(){
